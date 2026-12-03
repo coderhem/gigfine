@@ -11,6 +11,8 @@ import { isBusiness } from "@/api/business";
 // Approved businesses only
 const NAV = [
   { href: "/business", label: "Reports" },
+  // Ride-sharing companies and garages (other types see a short note there)
+  { href: "/business/orders", label: "Orders" },
   { href: "/business/notifications", label: "Notifications" },
 ];
 
