@@ -22,7 +22,7 @@ import { REPORT_STATUS_LABEL } from "@/api/problem";
 import ReportAttachments from "@/app/components/reportAttachments";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
-import { FaBell, FaBiking, FaBuilding, FaHome, FaTools, FaTrashAlt, FaUser, FaUserShield } from "react-icons/fa";
+import { FaBell, FaBiking, FaBuilding, FaHome, FaTags, FaTools, FaTrashAlt, FaUser, FaUserShield } from "react-icons/fa";
 import { MdLogout, MdMenu, MdMenuOpen, MdOutlineReportProblem, MdVerified } from "react-icons/md";
 import LoadingSvg from "../../components/loader/loadingSvg";
 import DeleteBtn from "../../components/crudOperationBtns/deleteBtn";
@@ -31,6 +31,7 @@ import { HiShieldCheck } from "react-icons/hi2";
 import Pagination from "@/app/components/paginationUI/pagination";
 import AdminFooter from "@/app/components/footer/adminFooter";
 import BusinessSection from "../components/businessSection";
+import CategorySection from "../components/categorySection";
 import RoleManagement from "../components/roleManagement";
 import GarageHelp from "../components/garageHelp";
 import AccountDeletion from "../components/accountDeletion";
@@ -61,7 +62,7 @@ const saveSidebar = (v: SidebarPref) => {
   window.dispatchEvent(new Event(SIDEBAR_EVENT));
 };
 
-type MenuType = "riders" | "passengers" | "reports" | "businesses" | "roles" | "notifications" | "rentals" | "garage" | "deletion" | "verified";
+type MenuType = "riders" | "passengers" | "reports" | "businesses" | "categories" | "roles" | "notifications" | "rentals" | "garage" | "deletion" | "verified";
 
 const PER_PAGE = 10;
 
@@ -90,6 +91,7 @@ const MENU_TITLE: Record<MenuType, string> = {
   passengers: "Passenger Details",
   reports: "User Reports",
   businesses: "Businesses",
+  categories: "Business categories",
   roles: "Role Management",
   notifications: "Notifications",
   rentals: "Rentals",
@@ -99,7 +101,7 @@ const MENU_TITLE: Record<MenuType, string> = {
 };
 
 // These sections have their own filters and counts
-const SELF_CONTAINED: MenuType[] = ["businesses", "roles", "notifications", "rentals", "garage", "deletion", "verified"];
+const SELF_CONTAINED: MenuType[] = ["businesses", "categories", "roles", "notifications", "rentals", "garage", "deletion", "verified"];
 
 const NOTIFICATION_API: NotificationApi = {
   list: getAdminNotifications,
@@ -437,6 +439,7 @@ export default function Dashboard() {
           {menuBtn("passengers", <FaUser />, "Passenger Details")}
           {menuBtn("reports", <MdOutlineReportProblem />, "User Reports", unseenCount)}
           {menuBtn("businesses", <FaBuilding />, "Businesses")}
+          {menuBtn("categories", <FaTags />, "Categories")}
           {menuBtn("roles", <FaUserShield />, "Role Management")}
           {menuBtn("notifications", <FaBell />, "Notifications")}
           {menuBtn("rentals", <FaHome />, "Rentals")}
@@ -938,6 +941,8 @@ export default function Dashboard() {
         )}
 
         {activeMenu === "businesses" && <BusinessSection />}
+
+        {activeMenu === "categories" && <CategorySection />}
 
         {activeMenu === "roles" && <RoleManagement />}
 

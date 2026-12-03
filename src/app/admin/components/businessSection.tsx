@@ -2,7 +2,9 @@
 
 import {
   getBusinessDocUrlAdmin,
+  getCategories,
   searchBusinesses,
+  updateBusinessCategories,
   updateBusinessLocation,
   updateBusinessStatus,
   updateBusinessType,
@@ -23,6 +25,17 @@ const PER_PAGE = 10;
 const LocationMap = dynamic(() => import("@/app/rent/_components/locationMap"), { ssr: false });
 
 type PinEdit = { userId: number; name: string; lat: number | null; lng: number | null };
+
+type Category = { id: number; name: string; businessType: string | null };
+
+// Categories of one business being picked in the modal
+type CategoryEdit = {
+  userId: number;
+  name: string;
+  type: string | null;
+  options: Category[] | null; // null = loading
+  selected: number[];
+};
 
 const STATUS_LABEL = BUSINESS_STATUS_LABEL as Record<string, string>;
 const TYPE_LABEL = BUSINESS_TYPE_LABEL as Record<string, string>;
@@ -75,6 +88,9 @@ export default function BusinessSection() {
   // Business whose map pin the admin is setting / fixing
   const [pinEdit, setPinEdit] = useState<PinEdit | null>(null);
   const [savingPin, setSavingPin] = useState(false);
+  // Business whose categories the admin is picking (optional for now)
+  const [catEdit, setCatEdit] = useState<CategoryEdit | null>(null);
+  const [savingCats, setSavingCats] = useState(false);
 
   const fetchBusinesses = async () => {
     setLoading(true);
@@ -119,6 +135,57 @@ export default function BusinessSection() {
       toast.success(type ? `Type set to ${TYPE_LABEL[type]}.` : "Type cleared.");
     } catch (err) {
       toast.error(apiErrorMessage(err, "Failed to update type"));
+    }
+  };
+
+  // Offers the business type's categories + the "Any type" ones; a business without a type gets only those
+  const openCategories = async (b: {
+    userId: number;
+    businessName: string;
+    type?: string | null;
+    categories?: Category[];
+  }) => {
+    setCatEdit({
+      userId: b.userId,
+      name: b.businessName,
+      type: b.type ?? null,
+      options: null,
+      selected: (b.categories ?? []).map((c: Category) => c.id),
+    });
+    try {
+      const all: Category[] = await getCategories(b.type ?? undefined);
+      const options = b.type ? all : all.filter((c) => c.businessType == null);
+      setCatEdit((prev) => (prev && prev.userId === b.userId ? { ...prev, options } : prev));
+    } catch (err) {
+      toast.error(apiErrorMessage(err, "Failed to load categories"));
+      setCatEdit(null);
+    }
+  };
+
+  const toggleCategory = (id: number) =>
+    setCatEdit((prev) =>
+      prev
+        ? {
+            ...prev,
+            selected: prev.selected.includes(id)
+              ? prev.selected.filter((x) => x !== id)
+              : [...prev.selected, id],
+          }
+        : prev,
+    );
+
+  const saveCategories = async () => {
+    if (!catEdit) return;
+    setSavingCats(true);
+    try {
+      const updated = await updateBusinessCategories(catEdit.userId, catEdit.selected);
+      setBusinesses((prev) => prev.map((b) => (b.userId === catEdit.userId ? updated : b)));
+      toast.success(catEdit.selected.length ? "Categories saved." : "Categories cleared.");
+      setCatEdit(null);
+    } catch (err) {
+      toast.error(apiErrorMessage(err, "Failed to save categories"));
+    } finally {
+      setSavingCats(false);
     }
   };
 
@@ -226,6 +293,7 @@ export default function BusinessSection() {
                 <th className="px-4 py-3 text-start">S.No.</th>
                 <th className="px-4 py-3 text-start">Business</th>
                 <th className="px-4 py-3 text-start">Type</th>
+                <th className="px-4 py-3 text-start">Categories</th>
                 <th className="px-4 py-3 text-start">Phone</th>
                 <th className="px-4 py-3 text-start">Reg. No.</th>
                 <th className="px-4 py-3 text-start">PAN/VAT No.</th>
@@ -239,7 +307,7 @@ export default function BusinessSection() {
             <tbody className="text-gray-700">
               {loading ? (
                 <tr>
-                  <td colSpan={11} className="py-6">
+                  <td colSpan={12} className="py-6">
                     <div className="flex justify-center">
                       <LoadingSvg />
                     </div>
@@ -247,7 +315,7 @@ export default function BusinessSection() {
                 </tr>
               ) : businesses.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="pt-6 text-center text-gray-500">
+                  <td colSpan={12} className="pt-6 text-center text-gray-500">
                     No businesses found.
                   </td>
                 </tr>
@@ -280,6 +348,29 @@ export default function BusinessSection() {
                             </option>
                           ))}
                         </select>
+                      </td>
+                      <td className="px-4 py-3">
+                        {/* Optional for now: empty is allowed */}
+                        <div className="flex flex-wrap gap-1 max-w-48">
+                          {(b.categories ?? []).length === 0 ? (
+                            <span className="text-xs text-gray-400">None</span>
+                          ) : (
+                            b.categories.map((c: Category) => (
+                              <span
+                                key={c.id}
+                                className="text-xs px-2 py-0.5 rounded bg-secondary/10 whitespace-nowrap"
+                              >
+                                {c.name}
+                              </span>
+                            ))
+                          )}
+                        </div>
+                        <button
+                          className="text-xs underline text-secondary hover:text-primary cursor-pointer"
+                          onClick={() => openCategories(b)}
+                        >
+                          {(b.categories ?? []).length ? "Edit" : "Set"}
+                        </button>
                       </td>
                       <td className="px-4 py-3">{b.businessPhone}</td>
                       <td className="px-4 py-3">{b.registrationNo}</td>
@@ -360,6 +451,56 @@ export default function BusinessSection() {
           />
         </div>
       </div>
+
+      {catEdit && (
+        <div className="fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-4">
+            <h3 className="h6 mb-1">Categories: {catEdit.name}</h3>
+            <p className="text-xs text-gray-500 mb-3">
+              {catEdit.type
+                ? `Showing ${TYPE_LABEL[catEdit.type] ?? catEdit.type} categories and the ones for any type.`
+                : "This business has no type yet, so only \"Any type\" categories are shown. Set the type first to see more."}{" "}
+              Add new ones on the Categories page.
+            </p>
+            <div className="max-h-72 overflow-y-auto border border-secondary/20 rounded p-2">
+              {catEdit.options == null ? (
+                <div className="flex justify-center py-4">
+                  <LoadingSvg />
+                </div>
+              ) : catEdit.options.length === 0 ? (
+                <p className="text-sm text-gray-500 text-center py-4">No categories for this type yet.</p>
+              ) : (
+                catEdit.options.map((c) => (
+                  <label
+                    key={c.id}
+                    className="flex items-center gap-2 px-2 py-1 text-sm rounded hover:bg-gray-100 cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={catEdit.selected.includes(c.id)}
+                      onChange={() => toggleCategory(c.id)}
+                    />
+                    {c.name}
+                    {c.businessType == null && <span className="text-xs text-gray-400">(any type)</span>}
+                  </label>
+                ))
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2 justify-end mt-3">
+              <button className="btn py-1! px-3! text-sm" onClick={() => setCatEdit(null)} disabled={savingCats}>
+                Cancel
+              </button>
+              <button
+                className="btn btn-primary py-1! px-3! text-sm"
+                onClick={saveCategories}
+                disabled={savingCats || catEdit.options == null}
+              >
+                Save
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {pinEdit && (
         <div className="fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-4">

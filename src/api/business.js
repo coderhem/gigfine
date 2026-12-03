@@ -77,7 +77,7 @@ export async function getMyBusiness(userId) {
   }
 }
 
-// { registrationNo, panNo, businessLocation, ownerName, ownerPhone } — starts PENDING
+// { businessName, registrationNo, panNo, businessLocation, ownerName, ownerPhone } — starts PENDING
 export async function createBusiness(userId, data) {
   const response = await api.post(`${API_BASE_URL}/api/v1/businesses/${userId}`, data, {
     headers: authHeader(),

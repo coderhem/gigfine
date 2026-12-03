@@ -26,6 +26,8 @@ const STATUS_LABEL = BUSINESS_STATUS_LABEL as Record<string, string>;
 const TYPE_LABEL = BUSINESS_TYPE_LABEL as Record<string, string>;
 
 const EMPTY_FORM = {
+  // The business's own name (the account name is the person who applied)
+  businessName: "",
   registrationNo: "",
   panNo: "",
   businessLocation: "",
@@ -34,6 +36,7 @@ const EMPTY_FORM = {
 };
 
 const FIELDS: { key: keyof typeof EMPTY_FORM; label: string }[] = [
+  { key: "businessName", label: "Business name" },
   { key: "registrationNo", label: "Registration No." },
   { key: "panNo", label: "PAN/VAT No." },
   { key: "businessLocation", label: "Business location" },
@@ -48,8 +51,8 @@ const DOCUMENTS: { type: "rc" | "pc"; label: string; field: string }[] = [
 ];
 
 // Status + document upload after /business/register. Accounts created on the main
-// site can also fill in the details here. The business name and phone come from
-// the account; an admin verifies everything and approves it.
+// site can also fill in the details here, with the business's own name; the phone
+// comes from the account. An admin verifies everything and approves it.
 const BusinessApply = () => {
   const { user } = useSelector((state: any) => state.auth);
   const router = useRouter();
@@ -129,8 +132,7 @@ const BusinessApply = () => {
             Business <span className="text-primary">profile</span>
           </h2>
           <p className="text-sm text-gray-500 mb-4">
-            Business name: <b>{user.name}</b> · Phone: <b>{user.mobile || "-"}</b> (from your
-            account)
+            Account: <b>{user.name}</b> · Phone: <b>{user.mobile || "-"}</b>
           </p>
           <div className="mb-6">
             <BusinessLogo editable />

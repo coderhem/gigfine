@@ -125,9 +125,30 @@ export const updateBusinessLocation = async (userId, latitude, longitude) =>
 export const updateBusinessType = async (userId, type) =>
   (await adminApi.put(`/api/v1/businesses/${userId}/type`, { type })).data;
 
+// categoryIds: ids from getCategories(type); [] clears them. Each must fit the business type.
+export const updateBusinessCategories = async (userId, categoryIds) =>
+  (await adminApi.put(`/api/v1/businesses/${userId}/categories`, { categoryIds })).data;
+
 // "APPROVED" gives the user ROLE_BUSINESS, "PENDING" takes it away
 export const updateBusinessStatus = async (userId, status) =>
   (await adminApi.put(`/api/v1/businesses/${userId}/status`, { status })).data;
+
+// ---------- Categories (sub-kinds of a business type: GARAGE -> Car, Bike; RIDE_SHARING -> Yango) ----------
+
+// type: a BUSINESS_TYPE_LABEL key -> that type's categories + the ones for any type; empty = all
+export const getCategories = async (type) =>
+  (await adminApi.get("/api/v1/categories", { params: type ? { type } : {} })).data;
+
+// data: { name, businessType } (businessType null = any type)
+export const createCategory = async (data) => (await adminApi.post("/api/v1/categories", data)).data;
+
+export const updateCategory = async (id, data) =>
+  (await adminApi.put(`/api/v1/categories/${id}`, data)).data;
+
+// Also takes it off every business that had it
+export const deleteCategory = async (id) => {
+  await adminApi.delete(`/api/v1/categories/${id}`);
+};
 
 // Registration certificate / PAN images. Returns an object URL — revoke it when done.
 export const getBusinessDocUrlAdmin = async (fileName) => {
