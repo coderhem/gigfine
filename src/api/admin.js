@@ -150,6 +150,24 @@ export const deleteCategory = async (id) => {
   await adminApi.delete(`/api/v1/categories/${id}`);
 };
 
+// ---------- Collabs (ride-sharing business <-> garage business; ids are businesses.id) ----------
+
+export const getCollabs = async () => (await adminApi.get("/api/v1/collabs")).data;
+
+export const getCollabsByBusiness = async (businessId) =>
+  (await adminApi.get(`/api/v1/collabs/business/${businessId}`)).data;
+
+// data: { rideBusinessId, garageBusinessIds: [..], note? } -> one collab per garage (returns the list)
+export const createCollabs = async (data) => (await adminApi.post("/api/v1/collabs", data)).data;
+
+// Only the note can change
+export const updateCollabNote = async (id, note) =>
+  (await adminApi.put(`/api/v1/collabs/${id}`, { note })).data;
+
+export const deleteCollab = async (id) => {
+  await adminApi.delete(`/api/v1/collabs/${id}`);
+};
+
 // Registration certificate / PAN images. Returns an object URL — revoke it when done.
 export const getBusinessDocUrlAdmin = async (fileName) => {
   const res = await adminApi.get(
