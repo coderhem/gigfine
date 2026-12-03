@@ -56,31 +56,6 @@ export function normalizePhone(input) {
   return /^9\d{9}$/.test(digits) ? digits : null;
 }
 
-// "Gopal Thapa, 9811111111, BA 2 PA 1234" per line (tab / comma / semicolon) → riders + bad lines
-export function parseRiderList(text) {
-  const riders = [];
-  const bad = [];
-  for (const raw of String(text ?? "").split(/\r?\n/)) {
-    const line = raw.trim();
-    if (!line) continue;
-    const parts = line.split(/\t|,|;/).map((p) => p.trim()).filter(Boolean);
-    const phoneIndex = parts.findIndex((p) => normalizePhone(p));
-    const name = parts.find((p, i) => i !== phoneIndex && /[A-Za-zऀ-ॿ]/.test(p) && !/\d/.test(p));
-    if (phoneIndex < 0 || !name) {
-      bad.push(line);
-      continue;
-    }
-    const vehicle = parts.find((p, i) => i !== phoneIndex && p !== name);
-    riders.push({
-      riderName: name,
-      riderPhone: normalizePhone(parts[phoneIndex]),
-      vehicleNo: vehicle ? vehicle.toUpperCase() : null,
-      vehicleType: null,
-    });
-  }
-  return { riders, bad };
-}
-
 // counts → "7 done · 3 left"
 export function countsSummary(c = {}) {
   const left = (c.pending ?? 0) + (c.approved ?? 0);
@@ -99,6 +74,20 @@ export function countsSummary(c = {}) {
 export const searchRiders = async (q) => (await api.get(`${BASE}/rider-search`, { ...opts(), params: { q } })).data;
 
 export const getMyGarages = async () => (await api.get(`${BASE}/garages`, opts())).data;
+
+// Rider lists read by the server (same rules for app and website): an Excel (.xlsx) / CSV file or
+// pasted lines → { riders: [{ riderName, riderPhone, vehicleNo, vehicleType, registered }],
+// skipped: [{ row, text, reason }] }. Nothing is saved.
+export const parseRiderFile = async (file) => {
+  const form = new FormData();
+  form.append("file", file);
+  return (await api.post(`${BASE}/rider-list`, form, opts())).data;
+};
+
+export const parseRiderText = async (text) => (await api.post(`${BASE}/rider-list/text`, { text }, opts())).data;
+
+// Empty list with the columns the upload reads, to fill in Excel
+export const downloadRiderTemplate = () => saveFile(`${BASE}/rider-template.csv`, "riders-template.csv", authHeader());
 
 export const getMyOrders = async (status) =>
   (await api.get(`${BASE}/mine`, { ...opts(), params: status ? { status } : {} })).data;

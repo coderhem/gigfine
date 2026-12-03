@@ -3,8 +3,10 @@
 import { getMyBusiness, isBusiness } from "@/api/business";
 import { apiErrorMessage } from "@/api/config";
 import {
+  downloadRiderTemplate,
   normalizePhone,
-  parseRiderList,
+  parseRiderFile,
+  parseRiderText,
   searchRiders,
   VEHICLE_TYPE_LABEL,
 } from "@/api/serviceOrders";
@@ -13,7 +15,7 @@ import { logout, setUser } from "@/redux/auth/authSlice";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import toast from "react-hot-toast";
-import { FaCheckCircle, FaTimes, FaUserPlus } from "react-icons/fa";
+import { FaCheckCircle, FaFileUpload, FaPaste, FaTimes, FaUserPlus } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 
 export type Counts = {
@@ -85,6 +87,12 @@ export type Draft = {
   garageBusinessIds?: number[];
   riders?: RiderInput[];
   updatedAt?: string;
+};
+
+// What the server read from an Excel / CSV / pasted list
+export type ParsedList = {
+  riders: (RiderInput & { registered: boolean })[];
+  skipped: { row: number; text: string; reason: string }[];
 };
 
 export type RiderMatch = { found: boolean; riderName?: string; riderPhone?: string; vehicleNo?: string | null };
@@ -265,21 +273,30 @@ export function RiderEditor({
     setError(null);
   };
 
-  const addPasted = () => {
-    const result = parseRiderList(pasteText);
-    const parsed = result.riders as RiderInput[]; // phones are normalized by the parser
-    const bad: string[] = result.bad;
-    const fresh = parsed.filter((r) => !used.has(r.riderPhone));
-    const seen = new Set<string>();
-    const unique = fresh.filter((r) => (seen.has(r.riderPhone) ? false : (seen.add(r.riderPhone), true)));
-    if (unique.length) onChange([...riders, ...unique]);
-    toast.success(
-      `${unique.length} rider${unique.length === 1 ? "" : "s"} added` +
-        (parsed.length - unique.length ? `, ${parsed.length - unique.length} already on the list` : "") +
-        (bad.length ? `, ${bad.length} line${bad.length === 1 ? "" : "s"} not understood` : ""),
-    );
-    setPasteText(bad.join("\n"));
-    if (!bad.length) setPasteOpen(false);
+  // The server reads Excel / CSV / pasted lines (same rules as the app) and marks GIGFINE riders
+  const [reading, setReading] = useState(false);
+  const [preview, setPreview] = useState<ParsedList | null>(null);
+  const fileInput = useRef<HTMLInputElement | null>(null);
+
+  const read = async (call: () => Promise<ParsedList>) => {
+    setReading(true);
+    try {
+      setPreview(await call());
+    } catch (err) {
+      toast.error(apiErrorMessage(err, "Could not read the list"));
+    } finally {
+      setReading(false);
+    }
+  };
+
+  const fresh = (preview?.riders ?? []).filter((r) => !used.has(r.riderPhone));
+
+  const addPreview = () => {
+    onChange([...riders, ...fresh]);
+    toast.success(`${fresh.length} rider${fresh.length === 1 ? "" : "s"} added.`);
+    setPreview(null);
+    setPasteText("");
+    setPasteOpen(false);
   };
 
   const showNoMatch = query && !searching && matches.length === 0 && !registered;
@@ -375,15 +392,40 @@ export function RiderEditor({
         <button type="button" className="btn btn-primary py-2 flex items-center gap-2" onClick={add}>
           <FaUserPlus /> Add rider
         </button>
-        <button type="button" className="btn py-2" onClick={() => setPasteOpen((v) => !v)}>
-          {pasteOpen ? "Close list" : "Paste a list"}
+        <button type="button" className="btn py-2 flex items-center gap-2" disabled={reading} onClick={() => fileInput.current?.click()}>
+          <FaFileUpload /> Upload Excel / CSV
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (f) read(() => parseRiderFile(f));
+          }}
+        />
+        <button type="button" className="btn py-2 flex items-center gap-2" onClick={() => setPasteOpen((v) => !v)}>
+          <FaPaste /> {pasteOpen ? "Close paste" : "Paste a list"}
+        </button>
+        <button
+          type="button"
+          className="text-sm text-secondary underline cursor-pointer"
+          onClick={() => downloadRiderTemplate().catch((err: unknown) => toast.error(apiErrorMessage(err, "Download failed")))}
+        >
+          Excel template
         </button>
       </div>
+      <p className="mt-2 text-xs text-gray-500">
+        Excel / CSV: columns <b>Name, Phone, Vehicle number, Vehicle type</b> (any order; other columns are ignored), or no
+        header at all. Up to 500 rows.
+      </p>
 
       {pasteOpen && (
         <div className="mt-3 rounded-xl bg-gray-50 p-3">
           <p className="mb-2 text-xs text-gray-600">
-            One rider per line: <b>name, phone, vehicle number</b> (comma, tab or semicolon; copy from Excel
+            One rider per line: <b>name, phone, vehicle number</b> (comma, tab or semicolon; copy rows from Excel
             works). Example: <code>Gopal Thapa, 9811111111, BA 2 PA 1234</code>
           </p>
           <textarea
@@ -392,9 +434,63 @@ export function RiderEditor({
             value={pasteText}
             onChange={(e) => setPasteText(e.target.value)}
           />
-          <button type="button" className="btn btn-primary py-2 mt-2" onClick={addPasted} disabled={!pasteText.trim()}>
-            Add from list
+          <button
+            type="button"
+            className="btn btn-primary py-2 mt-2"
+            onClick={() => read(() => parseRiderText(pasteText))}
+            disabled={!pasteText.trim() || reading}
+          >
+            Read list
           </button>
+        </div>
+      )}
+
+      {reading && <div className="mt-3 h-1 w-full animate-pulse rounded bg-secondary/30" />}
+
+      {preview && (
+        <div className="mt-3 rounded-2xl border border-secondary/20 bg-white p-4 shadow-lg">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex-1">
+              <div className="text-lg font-extrabold text-[#0A3D6E]">
+                {fresh.length} rider{fresh.length === 1 ? "" : "s"} found
+              </div>
+              <div className="text-xs text-gray-500">
+                {[
+                  `${fresh.filter((r) => r.registered).length} on GIGFINE`,
+                  preview.riders.length - fresh.length > 0 && `${preview.riders.length - fresh.length} already on the order`,
+                  preview.skipped.length > 0 && `${preview.skipped.length} row${preview.skipped.length === 1 ? "" : "s"} skipped`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </div>
+            </div>
+            <button type="button" className="btn py-2" onClick={() => setPreview(null)}>
+              Cancel
+            </button>
+            <button type="button" className="btn btn-primary py-2" disabled={fresh.length === 0} onClick={addPreview}>
+              Add {fresh.length} rider{fresh.length === 1 ? "" : "s"}
+            </button>
+          </div>
+          <ul className="mt-3 max-h-64 divide-y overflow-y-auto text-sm">
+            {fresh.map((r) => (
+              <li key={r.riderPhone} className="flex items-center gap-2 py-1.5">
+                <Avatar name={r.riderName} />
+                <span className="flex-1">
+                  <b>{r.riderName}</b> {r.registered && <FaCheckCircle className="inline text-green-600" size={11} />}
+                  <span className="block text-xs text-gray-500">
+                    {[r.riderPhone, r.vehicleNo, r.vehicleType && VEHICLE_TYPE_LABEL[r.vehicleType as keyof typeof VEHICLE_TYPE_LABEL]]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                </span>
+              </li>
+            ))}
+            {preview.skipped.map((s) => (
+              <li key={`s${s.row}`} className="py-1.5 text-xs text-amber-800">
+                Row {s.row}: {s.reason} <span className="text-gray-400">— {s.text}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
