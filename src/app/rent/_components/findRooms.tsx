@@ -2,7 +2,9 @@
 
 import { apiErrorMessage } from "@/api/config";
 import { BATHROOM_LABEL, BILL_LABEL, FLAT_TYPE_LABEL, KITCHEN_LABEL, PROPERTY_TYPE_LABEL, quickSearchPosts } from "@/api/rental";
+import GooglePlayBadge from "@/app/components/landing/googlePlayBadge";
 import LoadingSvg from "@/app/components/loader/loadingSvg";
+import { RENTAL_PLAY_URL } from "@/app/seo";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
@@ -91,7 +93,10 @@ export default function FindRooms() {
   return (
     <section className="py-8 md:py-11">
       <div className="container">
-        <h1 className="h3 mb-0">Flat <span className="text-primary">you can trust</span></h1>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h1 className="h3 mb-0">Flat <span className="text-primary">you can trust</span></h1>
+          <GooglePlayBadge href={RENTAL_PLAY_URL} size="sm" label="Download the GIGFINE Rent app on Google Play" />
+        </div>
         {/* Faded echo of the heading, like its shadow */}
         <p aria-hidden className="h3 mb-4 -mt-1 text-secondary/25 [text-shadow:0_3px_8px_rgba(0,0,0,0.15)] select-none">
           Room you can trust

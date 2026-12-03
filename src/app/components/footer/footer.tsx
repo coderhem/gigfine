@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { RIDE_SHARING_APPS } from "@/app/seo";
+import { GIGFINE_PLAY_URL, RENTAL_PLAY_URL, RIDE_SHARING_APPS } from "@/app/seo";
+import GooglePlayBadge from "@/app/components/landing/googlePlayBadge";
 import AdminFooter from "./adminFooter";
 
 // Absolute hrefs: relative ones broke on nested routes (/client/profile → /client/contact-us)
@@ -52,6 +53,13 @@ const Footer = () => {
                 of {RIDE_SHARING_APPS.join(", ")} and more.
               </p>
             )}
+            {/* Each site links its own Android app */}
+            <GooglePlayBadge
+              href={isRent ? RENTAL_PLAY_URL : GIGFINE_PLAY_URL}
+              label={isRent ? "Download the GIGFINE Rent app on Google Play" : undefined}
+              wrapperClassName="mt-4"
+              caption={<p className="text-white/75 text-sm mb-2">Get the app</p>}
+            />
           </div>
           <nav aria-label="Footer">
             <ul className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm">

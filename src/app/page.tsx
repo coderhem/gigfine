@@ -18,9 +18,11 @@ import {
   MdTrackChanges,
 } from "react-icons/md";
 import LoginForm from "@/app/components/forms/loginForm";
+import GooglePlayBadge from "@/app/components/landing/googlePlayBadge";
 import GuestOnly from "@/app/components/landing/guestOnly";
 import {
   FAQS,
+  GIGFINE_PLAY_URL,
   RIDE_SHARING_APPS,
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -212,6 +214,15 @@ export default function Landing() {
                   How it works
                 </a>
               </div>
+              <GooglePlayBadge
+                href={GIGFINE_PLAY_URL}
+                wrapperClassName="flex flex-wrap items-center gap-3 mt-5"
+                caption={
+                  <span className="order-last text-sm text-gray-600">
+                    Report on the go with the Android app
+                  </span>
+                }
+              />
             </div>
 
             <div
@@ -371,6 +382,9 @@ export default function Landing() {
               <a href="#login" className="btn btn-outline">
                 I already have an account
               </a>
+            </div>
+            <div className="flex justify-center mt-6">
+              <GooglePlayBadge href={GIGFINE_PLAY_URL} />
             </div>
           </div>
         </div>

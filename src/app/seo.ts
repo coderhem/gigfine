@@ -42,6 +42,10 @@ export const PUBLIC_ROUTES = [
   "/terms-&-conditions",
 ];
 
+// Android apps on Google Play
+export const GIGFINE_PLAY_URL = "https://play.google.com/store/apps/details?id=com.gigfine.app";
+export const RENTAL_PLAY_URL = "https://play.google.com/store/apps/details?id=com.gigfine.rental";
+
 // ---------- rent.gigfine.com (APP_MODE=rental) ----------
 
 export const RENT_SITE_URL = (
