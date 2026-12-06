@@ -6,14 +6,14 @@ import {
   deleteUser,
   forwardReport,
   getAdminNotifications,
-  getAllRiders,
-  getAllUsers,
   getReportFileUrlAdmin,
   getReports,
   markAllReportsSeenAdmin,
   markReportSeenAdmin,
   NEXT_STATUSES,
   searchBusinesses,
+  searchRidersAdmin,
+  searchUsersAdmin,
   updateAdminNotification,
   updateReportStatus,
 } from "@/api/admin";
@@ -21,7 +21,7 @@ import { apiErrorMessage } from "@/api/config";
 import { REPORT_STATUS_LABEL } from "@/api/problem";
 import ReportAttachments from "@/app/components/reportAttachments";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { FaBell, FaBiking, FaBuilding, FaClipboardList, FaHandshake, FaHome, FaTags, FaTools, FaTrashAlt, FaUser, FaUserShield } from "react-icons/fa";
 import { MdLogout, MdMenu, MdMenuOpen, MdOutlineReportProblem, MdVerified } from "react-icons/md";
 import LoadingSvg from "../../components/loader/loadingSvg";
@@ -150,10 +150,13 @@ export default function Dashboard() {
   const sidebarPref = useSyncExternalStore(subscribeSidebar, readSidebar, () => null);
   const [page, setPage] = useState(1);
 
-  const [users, setUsers] = useState<any[]>([]);
-  const [riders, setRiders] = useState<any[]>([]);
+  // Riders / Passengers: one page from the backend (server-side paging + search)
+  const [list, setList] = useState<{ menu: MenuType; rows: any[]; total: number; pages: number } | null>(null);
+  const [listReload, setListReload] = useState(0);
+  const [listSearch, setListSearch] = useState("");
   const [reports, setReports] = useState<any[]>([]);
-  const [usersLoading, setUsersLoading] = useState(true);
+  // People who sent reports, for the "User" filter (kept from the last unfiltered load)
+  const [reporters, setReporters] = useState<any[]>([]);
   // Blue tick form opened from a rider / passenger row
   const [verifying, setVerifying] = useState<{ userId: number; name: string } | null>(null);
   const [reportsLoading, setReportsLoading] = useState(true);
@@ -175,21 +178,35 @@ export default function Dashboard() {
     setAuthorized(true);
   }, []);
 
-  const fetchUsers = async () => {
-    setUsersLoading(true);
-    try {
-      const [allUsers, allRiders] = await Promise.all([
-        getAllUsers(),
-        getAllRiders(),
-      ]);
-      setUsers(allUsers);
-      setRiders(allRiders);
-    } catch (err) {
-      toast.error(apiErrorMessage(err, "Failed to load users"));
-    } finally {
-      setUsersLoading(false);
-    }
-  };
+  // Ask the backend only after typing stops
+  useEffect(() => {
+    const t = setTimeout(() => setListSearch(search.trim()), 400);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  const listMenu = activeMenu === "riders" || activeMenu === "passengers" ? activeMenu : null;
+
+  useEffect(() => {
+    if (!authorized || !listMenu) return;
+    let live = true;
+    const params = { q: listSearch, page: page - 1, size: PER_PAGE };
+    const load = listMenu === "riders"
+      ? searchRidersAdmin(params)
+      : searchUsersAdmin({ ...params, role: "PASSENGER" });
+    setList(null);
+    load
+      .then((res) => {
+        if (live) setList({ menu: listMenu, rows: res.content, total: res.totalElements, pages: res.totalPages });
+      })
+      .catch((err) => {
+        if (!live) return;
+        toast.error(apiErrorMessage(err, "Failed to load users"));
+        setList({ menu: listMenu, rows: [], total: 0, pages: 0 });
+      });
+    return () => {
+      live = false;
+    };
+  }, [authorized, listMenu, page, listSearch, listReload]);
 
   const fetchReports = async () => {
     setReportsLoading(true);
@@ -202,6 +219,11 @@ export default function Dashboard() {
         to: toDate,
       });
       setReports(data);
+      if (!userFilter) {
+        const byId = new Map();
+        data.forEach((r: any) => r.reporter?.userId && byId.set(r.reporter.userId, r.reporter));
+        setReporters([...byId.values()].sort((a, b) => String(a.name).localeCompare(String(b.name))));
+      }
     } catch (err) {
       toast.error(apiErrorMessage(err, "Failed to load reports"));
     } finally {
@@ -219,10 +241,6 @@ export default function Dashboard() {
     }
   };
 
-  useEffect(() => {
-    if (authorized) fetchUsers();
-  }, [authorized]);
-
   // Refresh when opening reports so newly approved businesses show up
   useEffect(() => {
     if (authorized && activeMenu === "reports") fetchApprovedBusinesses();
@@ -236,28 +254,13 @@ export default function Dashboard() {
     setPage(1);
   }, [activeMenu, search, statusFilter, modeFilter, userFilter, fromDate, toDate]);
 
-  const usersById = useMemo(
-    () => new Map(users.map((u) => [u.userId, u])),
-    [users],
-  );
-  const ridersByUserId = useMemo(
-    () => new Map(riders.map((r) => [r.userId, r])),
-    [riders],
-  );
-
   const term = search.trim().toLowerCase();
   const matches = (...values: any[]) =>
     !term || values.some((v) => String(v ?? "").toLowerCase().includes(term));
 
-  const riderRows = riders
-    .map((r) => ({ ...r, mobile: usersById.get(r.userId)?.mobile }))
-    .filter((r) =>
-      matches(r.name, r.email, r.mobile, r.vehicleNumber, r.licenseNumber),
-    );
-
-  const passengerRows = users
-    .filter((u) => u.roles?.includes("ROLE_PASSENGER"))
-    .filter((u) => matches(u.name, u.email, u.mobile));
+  // Rows of the open Riders / Passengers page; null while it loads
+  const listRows = list && list.menu === activeMenu ? list.rows : null;
+  const listPages = list && list.menu === activeMenu ? list.pages : 0;
 
   const reportRows = reports.filter((r) =>
     matches(
@@ -269,16 +272,16 @@ export default function Dashboard() {
       r.reporter?.mobile,
       r.riderName,
       r.vehicleNumber,
-      ridersByUserId.get(r.reporter?.userId)?.vehicleNumber,
-      ridersByUserId.get(r.reporter?.userId)?.licenseNumber,
+      r.reporterVehicleNumber,
+      r.reporterLicenseNumber,
     ),
   );
 
   const unseenCount = reports.filter((r) => r.unseen).length;
 
   const activeCount: Partial<Record<MenuType, number>> = {
-    riders: riderRows.length,
-    passengers: passengerRows.length,
+    riders: list?.menu === "riders" ? list.total : undefined,
+    passengers: list?.menu === "passengers" ? list.total : undefined,
     reports: reportRows.length,
   };
   const showSearch = !SELF_CONTAINED.includes(activeMenu);
@@ -287,7 +290,7 @@ export default function Dashboard() {
     try {
       await deleteUser(userId);
       toast.success("User deleted successfully.");
-      await fetchUsers();
+      setListReload((n) => n + 1);
     } catch (err) {
       toast.error(apiErrorMessage(err, "Failed to delete user"));
     }
@@ -485,7 +488,7 @@ export default function Dashboard() {
             <h2 className="truncate text-lg md:text-xl font-semibold text-secondary mb-0">
               {MENU_TITLE[activeMenu]}{" "}
               {showSearch && (
-                <span className="text-primary">({activeCount[activeMenu]})</span>
+                <span className="text-primary">({activeCount[activeMenu] ?? "…"})</span>
               )}
             </h2>
           </div>
@@ -523,11 +526,11 @@ export default function Dashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {usersLoading
+                    {listRows === null
                       ? loadingRow(7)
-                      : riderRows.length === 0
-                        ? emptyRow(7, "There are no riders at this time.")
-                        : paginate(riderRows, page).map((item, i) => (
+                      : listRows.length === 0
+                        ? emptyRow(7, listSearch ? "No rider found." : "There are no riders at this time.")
+                        : listRows.map((item, i) => (
                             <tr key={item.id}>
                               <td className="p-2 lg:p-3">
                                 {(page - 1) * PER_PAGE + i + 1}
@@ -565,7 +568,7 @@ export default function Dashboard() {
                 </table>
                 <Pagination
                   currentPage={page}
-                  totalPages={Math.ceil(riderRows.length / PER_PAGE)}
+                  totalPages={listPages}
                   onPageChange={setPage}
                 />
               </div>
@@ -589,11 +592,11 @@ export default function Dashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {usersLoading
+                    {listRows === null
                       ? loadingRow(5)
-                      : passengerRows.length === 0
-                        ? emptyRow(5, "There are no passengers at this time.")
-                        : paginate(passengerRows, page).map((item, i) => (
+                      : listRows.length === 0
+                        ? emptyRow(5, listSearch ? "No passenger found." : "There are no passengers at this time.")
+                        : listRows.map((item, i) => (
                             <tr key={item.userId}>
                               <td className="p-2 lg:p-3">
                                 {(page - 1) * PER_PAGE + i + 1}
@@ -625,7 +628,7 @@ export default function Dashboard() {
                 </table>
                 <Pagination
                   currentPage={page}
-                  totalPages={Math.ceil(passengerRows.length / PER_PAGE)}
+                  totalPages={listPages}
                   onPageChange={setPage}
                 />
               </div>
@@ -675,7 +678,7 @@ export default function Dashboard() {
                   onChange={(e) => setUserFilter(e.target.value)}
                 >
                   <option value="">All users</option>
-                  {users.map((u) => (
+                  {reporters.map((u) => (
                     <option key={u.userId} value={u.userId}>
                       {u.name} ({u.mobile})
                     </option>
@@ -750,7 +753,11 @@ export default function Dashboard() {
                             const reporter = report.reporter ?? {};
                             const isPassenger =
                               report.reporterMode === "PESSENGER";
-                            const rider = ridersByUserId.get(reporter.userId);
+                            // Reporter's own rider profile (backend fills these)
+                            const rider =
+                              report.reporterVehicleNumber || report.reporterLicenseNumber
+                                ? { vehicleNumber: report.reporterVehicleNumber, licenseNumber: report.reporterLicenseNumber }
+                                : null;
                             return (
                               <tr
                                 className={`border-b border-secondary/20 transition-all duration-300 ${

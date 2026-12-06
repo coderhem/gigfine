@@ -59,10 +59,24 @@ export const adminLoginWithToken = async (token) => {
 
 // ---------- Users / Riders ----------
 
-export const getAllUsers = async () => (await adminApi.get("/api/v1/users")).data;
+// Paged admin lists (backend: size max 20, newest first). page is 0-based.
+// Reply: { content, page, size, totalElements, totalPages }
+// role: "PASSENGER" | "RIDER" | "ADMIN" | "BUSINESS" | ... or empty for every user
+// (Do not load every user at once: GET /api/v1/users is ~25 MB.)
+const pageParams = ({ q, page, size, ...rest } = {}) => {
+  const params = { page: page ?? 0, size: size ?? 20, ...rest };
+  if (q?.trim()) params.q = q.trim();
+  return params;
+};
 
-export const getAllRiders = async () =>
-  (await adminApi.get("/api/v1/riders")).data;
+export const searchUsersAdmin = async ({ role, ...rest } = {}) =>
+  (await adminApi.get("/api/v1/users/search", {
+    params: pageParams(role ? { ...rest, role } : rest),
+  })).data;
+
+// Riders with vehicle / license and mobile; q also matches vehicle and license no.
+export const searchRidersAdmin = async (opts = {}) =>
+  (await adminApi.get("/api/v1/riders/search", { params: pageParams(opts) })).data;
 
 export const deleteUser = async (id) =>
   (await adminApi.delete(`/api/v1/users/${id}`)).data;

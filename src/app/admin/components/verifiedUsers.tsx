@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  getAllUsers,
+  searchUsersAdmin,
   getUserPhotoUrlAdmin,
   getVerifiedProfile,
   getVerifiedProfiles,
@@ -11,7 +11,7 @@ import {
 } from "@/api/admin";
 import { apiErrorMessage } from "@/api/config";
 import LoadingSvg from "@/app/components/loader/loadingSvg";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { MdVerified } from "react-icons/md";
 
@@ -282,26 +282,25 @@ function UserPicker({ onClose, onPick }: { onClose: () => void; onPick: (u: { us
   const [users, setUsers] = useState<UserRow[] | null>(null);
   const [q, setQ] = useState("");
 
+  // Backend search (max 20 rows), after typing stops; empty = the newest users
   useEffect(() => {
     let live = true;
-    getAllUsers()
-      .then((u: UserRow[]) => live && setUsers(u))
-      .catch((e) => {
-        toast.error(apiErrorMessage(e, "Could not load users"));
-        if (live) setUsers([]);
-      });
+    setUsers(null);
+    const t = setTimeout(() => {
+      searchUsersAdmin({ q, size: 20 })
+        .then((res: { content: UserRow[] }) => live && setUsers(res.content))
+        .catch((e) => {
+          toast.error(apiErrorMessage(e, "Could not load users"));
+          if (live) setUsers([]);
+        });
+    }, 350);
     return () => {
       live = false;
+      clearTimeout(t);
     };
-  }, []);
+  }, [q]);
 
-  const shown = useMemo(() => {
-    const t = q.trim().toLowerCase();
-    if (!users) return [];
-    return users
-      .filter((u) => !t || [u.name, u.email, u.mobile].some((v) => v?.toLowerCase().includes(t)))
-      .slice(0, 30);
-  }, [users, q]);
+  const shown = users ?? [];
 
   return (
     <div className="fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-4" onClick={onClose}>
