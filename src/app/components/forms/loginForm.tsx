@@ -10,18 +10,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { loggedUser } from "@/redux/auth/authActions";
-import { logout } from "@/redux/auth/authSlice";
-import { ADMIN_URL, isAdmin } from "@/api/admin";
-import { BUSINESS_URL, isBusiness } from "@/api/business";
-import { isLister } from "@/api/rental";
 import LoadingSvg from "../loader/loadingSvg";
+import GoogleContinue from "../google/googleContinue";
+import { goAfterLogin } from "./afterLogin";
 
 // variant "business": the form on business.gigfine.com/business/login
 // variant "rental": the form on rent.gigfine.com/rent/login — any account can log in there
 const LoginForm = ({ variant = "user" }: { variant?: "user" | "business" | "rental" }) => {
   const router = useRouter();
   const dispatch = useDispatch<any>();
-  const isBusinessSite = variant === "business";
+  const isBusinessSite = variant === "business"; // no Google there: a new Google account would be a passenger
   const isRentalSite = variant === "rental";
 
   const [show, setShow] = useState(false);
@@ -40,40 +38,7 @@ const LoginForm = ({ variant = "user" }: { variant?: "user" | "business" | "rent
     try {
       const user = await dispatch(loggedUser(data)).unwrap();
 
-      // Admins don't use the user site — hand the session over to the admin panel
-      if (isAdmin(user)) {
-        const token = localStorage.getItem("token") ?? "";
-        dispatch(logout());
-        toast.success("Redirecting to admin panel...");
-        window.location.href = `${ADMIN_URL}/admin/login#token=${encodeURIComponent(token)}`;
-        return;
-      }
-
-      if (isBusinessSite) {
-        toast.success("Login successful!");
-        router.push("/business");
-        return;
-      }
-
-      if (isRentalSite) {
-        // Back to the page that sent them to login (only rental pages)
-        const next = new URLSearchParams(window.location.search).get("next");
-        toast.success("Login successful!");
-        router.push(next?.startsWith("/rent") ? next : isLister(user) ? "/rent/landlord" : "/rent");
-        return;
-      }
-
-      // Businesses use their own site — hand the session over like admins
-      if (isBusiness(user)) {
-        const token = localStorage.getItem("token") ?? "";
-        dispatch(logout());
-        toast.success("Redirecting to business panel...");
-        window.location.href = `${BUSINESS_URL}/business/login#token=${encodeURIComponent(token)}`;
-        return;
-      }
-
-      toast.success("Login successful!");
-      router.push("/home");
+      goAfterLogin(user, variant, router, dispatch);
     } catch (err: any) {
       toast.error(typeof err === "string" ? err : "Login failed");
     }
@@ -140,6 +105,8 @@ const LoginForm = ({ variant = "user" }: { variant?: "user" | "business" | "rent
           )}
         </button>
       </form>
+
+      {!isBusinessSite && <GoogleContinue variant={variant} />}
 
       {/* Bottom links */}
       <div className="pt-5 pb-1 text-center">

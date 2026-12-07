@@ -1,6 +1,7 @@
 import axios from "axios";
 import { API_BASE_URL } from "./config.js";
 import { installRefresh, saveAuth } from "./authSession.js";
+import { dropSession, googleAuth } from "./google.js";
 import { notificationBody, notificationSearchParams } from "./notification.js";
 
 export const ADMIN_ROLE = "ROLE_ADMIN";
@@ -48,6 +49,17 @@ export const adminLogin = async ({ phone, password }) => {
   }
   saveAuth(res.data, "admin");
   return res.data;
+};
+
+// "Continue with Google" on the admin login: only an admin account is kept
+export const adminGoogleLogin = async (idToken) => {
+  const data = await googleAuth(idToken);
+  if (!isAdmin(data.user)) {
+    dropSession(data);
+    throw new Error("This Google account does not have admin access.");
+  }
+  saveAuth(data, "admin");
+  return data;
 };
 
 // Validates a token handed over from the user site and stores it if it belongs to an admin

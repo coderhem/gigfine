@@ -1,5 +1,6 @@
 "use client";
 import RegisterForm from "@/app/components/forms/registerForm";
+import GoogleContinue from "@/app/components/google/googleContinue";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
@@ -72,6 +73,7 @@ const Register = () => {
                 </div>
               </div>
               <RegisterForm selectedRole={selectedRole} />
+              <GoogleContinue defaultRider={selectedRole === "rider"} />
             </div>
           </div>
         </div>

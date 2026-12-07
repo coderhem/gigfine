@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { useForm } from "react-hook-form";
@@ -8,7 +8,8 @@ import { loginValidation } from "@/validation/register.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import toast from "react-hot-toast";
 import LoadingSvg from "../loader/loadingSvg";
-import { adminLogin, adminLoginWithToken } from "@/api/admin.js";
+import { adminGoogleLogin, adminLogin, adminLoginWithToken } from "@/api/admin.js";
+import GoogleButton, { OrDivider } from "../google/googleButton";
 import { apiErrorMessage } from "@/api/config";
 
 const AdminLoginForm = () => {
@@ -59,7 +60,21 @@ const AdminLoginForm = () => {
     }
   }
 
-  
+  const onGoogle = useCallback(
+    async (credential: string) => {
+      setLoading(true);
+      try {
+        await adminGoogleLogin(credential);
+        toast.success("Admin Login Successful!");
+        router.push("/admin/dashboard");
+      } catch (err: any) {
+        toast.error(apiErrorMessage(err, "Login Failed"));
+        setLoading(false);
+      }
+    },
+    [router],
+  );
+
   return (
     <>
       <form className="login-form" onSubmit={handleSubmit(submitForm)}>
@@ -116,6 +131,8 @@ const AdminLoginForm = () => {
           )}
         </button>
       </form>
+      <OrDivider />
+      <GoogleButton onCredential={onGoogle} disabled={loading} />
       {/* <div className="pt-5 pb-1 text-center">
         <div className="text-end mb-3">
           <Link
