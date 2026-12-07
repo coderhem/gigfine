@@ -18,6 +18,7 @@ import {
   updateReportStatus,
 } from "@/api/admin";
 import { apiErrorMessage } from "@/api/config";
+import { clearAuth } from "@/api/authSession";
 import { REPORT_STATUS_LABEL } from "@/api/problem";
 import ReportAttachments from "@/app/components/reportAttachments";
 import { useRouter } from "next/navigation";
@@ -349,7 +350,7 @@ export default function Dashboard() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("adminToken");
+    clearAuth("admin");
     router.replace("/admin/login");
   };
 

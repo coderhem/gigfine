@@ -1,5 +1,6 @@
 import axios from "axios";
 import { API_BASE_URL } from "./config.js";
+import { installRefresh, saveAuth } from "./authSession.js";
 import { notificationBody, notificationSearchParams } from "./notification.js";
 
 export const ADMIN_ROLE = "ROLE_ADMIN";
@@ -14,6 +15,9 @@ export const isAdmin = (user) => !!user?.roles?.includes(ADMIN_ROLE);
 // Axios instance for admin panel calls — uses adminToken, not the user token
 const adminApi = axios.create({ baseURL: API_BASE_URL });
 
+// First: refresh the admin token and retry once on 401 (before the handler below logs out)
+installRefresh(adminApi, "admin", { ownsAllCalls: true });
+
 adminApi.interceptors.request.use((config) => {
   const token = localStorage.getItem("adminToken");
   if (token) config.headers.Authorization = `Bearer ${token}`;
@@ -25,6 +29,7 @@ adminApi.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       localStorage.removeItem("adminToken");
+      localStorage.removeItem("adminRefreshToken");
       window.location.href = "/admin/login";
     }
     return Promise.reject(error);
@@ -41,7 +46,7 @@ export const adminLogin = async ({ phone, password }) => {
   if (!isAdmin(res.data.user)) {
     throw new Error("This account does not have admin access.");
   }
-  localStorage.setItem("adminToken", res.data.token);
+  saveAuth(res.data, "admin");
   return res.data;
 };
 
@@ -53,7 +58,7 @@ export const adminLoginWithToken = async (token) => {
   if (!isAdmin(res.data)) {
     throw new Error("This account does not have admin access.");
   }
-  localStorage.setItem("adminToken", token);
+  saveAuth({ token }, "admin"); // handed over: no refresh token (see authSession.js)
   return res.data;
 };
 

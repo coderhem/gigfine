@@ -1,5 +1,6 @@
 import axios from "axios";
 import { API_BASE_URL } from "./config.js";
+import { saveAuth } from "./authSession.js";
 
 // Sending vehicleNumber + licenseNumber makes the backend register the user
 // as a rider and create the rider profile in the same transaction.
@@ -28,8 +29,8 @@ export async function loginUser({ phone, password }) {
     username: phone,
     password,
   });
-  localStorage.setItem("token", response.data.token);
-  return response.data; // { token, user }
+  saveAuth(response.data);
+  return response.data; // { token, refreshToken, user }
 }
 
 export const selectRole = async (data) => {

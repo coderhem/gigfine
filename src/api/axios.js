@@ -1,6 +1,10 @@
 import axios from "axios";
+import { installRefresh } from "./authSession.js";
 
 const api = axios.create();
+
+// First: refresh the token and retry once on 401 (before the handler below logs out)
+installRefresh(api, "user");
 
 // Each site has its own login page (see src/proxy.ts)
 function loginPath() {
@@ -25,6 +29,7 @@ api.interceptors.response.use(
 
       if (current && sent === current) {
         localStorage.removeItem("token");
+        localStorage.removeItem("refreshToken");
         const path = loginPath();
         if (window.location.pathname !== path) window.location.href = path;
       }

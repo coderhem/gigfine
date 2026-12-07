@@ -19,3 +19,7 @@ export function apiErrorMessage(error, fallback = "Something went wrong") {
   if (data.errors) return Object.values(data.errors).join(", ");
   return fallback;
 }
+
+// Token refresh for every axios call (see authSession.js). Imported here because every API module
+// imports this file; authSession.js reads API_BASE_URL only when it runs, so the cycle is fine.
+import "./authSession.js";

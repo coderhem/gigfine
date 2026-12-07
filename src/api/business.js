@@ -1,6 +1,7 @@
 import axios from "axios";
 import api from "./axios.js";
 import { API_BASE_URL, authHeader } from "./config.js";
+import { saveAuth } from "./authSession.js";
 import { IMAGE_EXTENSIONS, IMAGE_MAX_MB } from "./problem.js";
 
 export const BUSINESS_ROLE = "ROLE_BUSINESS";
@@ -15,7 +16,7 @@ export const BUSINESS_URL =
 //         type?, latitude?, longitude? } (type from a select; the pin from the map, both or neither)
 export async function registerBusiness(data) {
   const response = await axios.post(`${API_BASE_URL}/api/v1/auth/register-business`, data);
-  localStorage.setItem("token", response.data.token);
+  saveAuth(response.data);
   return response.data; // { token, user }
 }
 
@@ -24,7 +25,7 @@ export async function businessLoginWithToken(token) {
   const response = await axios.get(`${API_BASE_URL}/api/v1/users/me`, {
     headers: { Authorization: `Bearer ${token}` },
   });
-  localStorage.setItem("token", token);
+  saveAuth({ token }); // handed over: no refresh token (see authSession.js)
   return response.data; // user
 }
 

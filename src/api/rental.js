@@ -1,6 +1,7 @@
 import axios from "axios";
 import api from "./axios.js";
 import { API_BASE_URL, authHeader } from "./config.js";
+import { saveAuth } from "./authSession.js";
 
 export const LANDLORD_ROLE = "ROLE_LANDLORD";
 
@@ -198,7 +199,7 @@ const upload = async (path, file) => {
 // data: { name, email, mobile, password, panNo? }
 export async function registerLandlord(data) {
   const response = await axios.post(`${API_BASE_URL}/api/v1/auth/register-landlord`, data);
-  localStorage.setItem("token", response.data.token);
+  saveAuth(response.data);
   return response.data; // { token, user }
 }
 
@@ -206,7 +207,7 @@ export async function registerLandlord(data) {
 // data: { name, email, mobile, password, panNo?, agencyName?, officeAddress?, workingAreas? }
 export async function registerAgent(data) {
   const response = await axios.post(`${API_BASE_URL}/api/v1/auth/register-agent`, data);
-  localStorage.setItem("token", response.data.token);
+  saveAuth(response.data);
   return response.data; // { token, user }
 }
 
@@ -215,7 +216,7 @@ export async function rentalLoginWithToken(token) {
   const response = await axios.get(`${API_BASE_URL}/api/v1/users/me`, {
     headers: { Authorization: `Bearer ${token}` },
   });
-  localStorage.setItem("token", token);
+  saveAuth({ token }); // handed over: no refresh token (see authSession.js)
   return response.data; // user
 }
 

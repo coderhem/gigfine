@@ -1,5 +1,6 @@
 "use client";
 import { registerUser } from "@/api/auth";
+import { saveAuth } from "@/api/authSession";
 import { registerAgent, registerLandlord } from "@/api/rental";
 import { apiErrorMessage } from "@/api/config";
 import LoadingSvg from "@/app/components/loader/loadingSvg";
@@ -88,7 +89,7 @@ const RentalRegister = () => {
         return;
       }
       const result = await registerUser(data);
-      localStorage.setItem("token", result.token);
+      saveAuth(result);
       dispatch(setUser(result.user));
       toast.success("Registered! You can now contact GIGFINE about any room.");
       // Back to the room that sent them here

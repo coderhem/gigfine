@@ -1,5 +1,6 @@
 import { addProblemApi, loggedUser, registerUserApi } from "./authActions.js";
 import { createSlice } from "@reduxjs/toolkit";
+import { clearAuth } from "../../api/authSession.js";
 
 const authSlice = createSlice({
   name: "auth",
@@ -14,7 +15,7 @@ const authSlice = createSlice({
     },
     logout: (state) => {
       state.user = null;
-      localStorage.removeItem("token");
+      clearAuth(); // token + refresh token, and ends the session on the server
       localStorage.removeItem("authToken");
     },
   },
