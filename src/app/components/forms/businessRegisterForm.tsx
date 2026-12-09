@@ -14,19 +14,21 @@ import { uploadProfileImage } from "@/api/user";
 import { setUser } from "@/redux/auth/authSlice";
 import { businessRegisterValidation } from "@/validation/register.schema.js";
 import LoadingSvg from "../loader/loadingSvg";
+import { offerToSavePassword } from "./savePassword";
 
 // Leaflet needs `window`: client only
 const LocationMap = dynamic(() => import("@/app/rent/_components/locationMap"), { ssr: false });
 
 const FIELDS = [
-  { name: "name", placeholder: "Business Name" },
-  { name: "phone", placeholder: "Business Phone Number" },
-  { name: "email", placeholder: "Business Email Address" },
+  { name: "name", placeholder: "Business Name", autoComplete: "organization" },
+  // The business logs in with this number
+  { name: "phone", placeholder: "Business Phone Number", autoComplete: "username" },
+  { name: "email", placeholder: "Business Email Address", autoComplete: "email" },
   { name: "registrationNo", placeholder: "Registration Number" },
   { name: "panNo", placeholder: "PAN/VAT Number" },
   { name: "businessLocation", placeholder: "Business Location" },
-  { name: "ownerName", placeholder: "Owner Full Name" },
-  { name: "ownerPhone", placeholder: "Owner Phone Number" },
+  { name: "ownerName", placeholder: "Owner Full Name", autoComplete: "name" },
+  { name: "ownerPhone", placeholder: "Owner Phone Number", autoComplete: "tel" },
 ] as const;
 
 // Creates the account + a PENDING business, then sends the user to upload documents
@@ -78,6 +80,7 @@ const BusinessRegisterForm = () => {
         }
       }
       dispatch(setUser(user));
+      await offerToSavePassword(phone, data.password, rest.name);
       toast.success("Registered! Now upload your documents.");
       router.push("/business/apply");
     } catch (err) {
@@ -91,19 +94,24 @@ const BusinessRegisterForm = () => {
     <>
       <form className="register-form" onSubmit={handleSubmit(submitForm)}>
         <div className="field-wrapper">
-          {FIELDS.map(({ name, placeholder }) => (
+          {FIELDS.map((f) => {
+            const { name, placeholder } = f;
+            const autoComplete = "autoComplete" in f ? f.autoComplete : "off";
+            return (
             <div key={name} className="form-group mb-4">
               <input
                 type="text"
                 placeholder={placeholder}
                 className="form-control"
+                autoComplete={autoComplete}
                 {...register(name)}
               />
               {errors[name] && (
                 <p className="text-red text-sm px-1 mt-1">{String(errors[name]?.message)}</p>
               )}
             </div>
-          ))}
+            );
+          })}
 
           {/* Business type (optional). A select only, so the value always matches the backend */}
           <div className="form-group mb-4">
@@ -142,6 +150,7 @@ const BusinessRegisterForm = () => {
                 type={show ? "text" : "password"}
                 placeholder="Password"
                 className="form-control"
+                autoComplete="new-password"
                 {...register("password")}
               />
               {show ? (

@@ -11,6 +11,7 @@ import LoadingSvg from "../loader/loadingSvg";
 import { adminGoogleLogin, adminLogin, adminLoginWithToken } from "@/api/admin.js";
 import GoogleButton, { OrDivider } from "../google/googleButton";
 import { apiErrorMessage } from "@/api/config";
+import { offerToSavePassword } from "./savePassword";
 
 const AdminLoginForm = () => {
   const router = useRouter();
@@ -51,6 +52,7 @@ const AdminLoginForm = () => {
     setLoading(true);
     try {
       await adminLogin(data);
+      await offerToSavePassword(data.phone, data.password);
       toast.success("Admin Login Successful!");
       router.push("/admin/dashboard");
     } catch (err: any) {
@@ -84,6 +86,7 @@ const AdminLoginForm = () => {
             type="text"
             placeholder="Enter phone number or email"
             className="form-control"
+            autoComplete="username"
             {...register("phone")}
           />
           {errors.phone && (
@@ -98,6 +101,7 @@ const AdminLoginForm = () => {
               type={`${show ? "text" : "password"}`}
               placeholder="Enter password"
               className="form-control"
+              autoComplete="current-password"
               {...register("password")}
             />
             {show ? (

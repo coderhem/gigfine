@@ -13,6 +13,7 @@ import { loggedUser } from "@/redux/auth/authActions";
 import LoadingSvg from "../loader/loadingSvg";
 import GoogleContinue from "../google/googleContinue";
 import { goAfterLogin } from "./afterLogin";
+import { offerToSavePassword } from "./savePassword";
 
 // variant "business": the form on business.gigfine.com/business/login
 // variant "rental": the form on rent.gigfine.com/rent/login — any account can log in there
@@ -37,6 +38,7 @@ const LoginForm = ({ variant = "user" }: { variant?: "user" | "business" | "rent
   const submitForm = async (data: any) => {
     try {
       const user = await dispatch(loggedUser(data)).unwrap();
+      await offerToSavePassword(data.phone, data.password, user?.name);
 
       goAfterLogin(user, variant, router, dispatch);
     } catch (err: any) {
@@ -53,6 +55,7 @@ const LoginForm = ({ variant = "user" }: { variant?: "user" | "business" | "rent
             type="text"
             placeholder="Enter phone number or email"
             className="form-control"
+            autoComplete="username"
             {...register("phone")}
           />
 
@@ -68,6 +71,7 @@ const LoginForm = ({ variant = "user" }: { variant?: "user" | "business" | "rent
               type={show ? "text" : "password"}
               placeholder="Enter password"
               className="form-control"
+              autoComplete="current-password"
               {...register("password")}
             />
 

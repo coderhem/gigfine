@@ -11,6 +11,7 @@ import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import LoadingSvg from "../loader/loadingSvg";
 import Confetti from "react-confetti";
+import { offerToSavePassword } from "./savePassword";
 
 // Passengers register without vehicle/license, so the backend gives them ROLE_PASSENGER
 const RegisterForm = ({
@@ -47,6 +48,8 @@ const RegisterForm = ({
     setLoading(true);
     try {
       await dispatch(registerUserApi(data)).unwrap();
+      // The phone number is what they log in with
+      await offerToSavePassword(data.phone, data.password, data.name);
       toast.success("Registered successfully!");
       setAnimateMessage(true);
 
@@ -71,6 +74,7 @@ const RegisterForm = ({
               type="text"
               placeholder="Enter Full Name"
               className="form-control"
+              autoComplete="name"
               {...register("name")}
             />
             {errors.name && (
@@ -86,6 +90,7 @@ const RegisterForm = ({
               type="text"
               placeholder="Enter Phone Number"
               className="form-control"
+              autoComplete="username"
               {...register("phone")}
             />
             {errors.phone && (
@@ -97,6 +102,7 @@ const RegisterForm = ({
               type="text"
               placeholder="Enter Email Address"
               className="form-control"
+              autoComplete="email"
               {...register("email")}
             />
             {errors.email && (
@@ -151,6 +157,7 @@ const RegisterForm = ({
                 type={show ? "text" : "password"}
                 placeholder="Enter Password"
                 className="form-control"
+                autoComplete="new-password"
                 {...register("password")}
               />
 

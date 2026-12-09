@@ -14,6 +14,7 @@ import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
+import { offerToSavePassword } from "@/app/components/forms/savePassword";
 
 // tenant: an account to contact GIGFINE about rooms. landlord: account + PENDING landlord profile.
 // agent: account + PENDING agent profile — lists other people's houses through the same pages.
@@ -27,9 +28,10 @@ const MODES: [Mode, string][] = [
 
 // listers: landlord + agent. agentOnly: agent.
 const FIELDS = [
-  { name: "name", placeholder: "Full name" },
-  { name: "phone", placeholder: "Phone number" },
-  { name: "email", placeholder: "Email address" },
+  { name: "name", placeholder: "Full name", autoComplete: "name" },
+  // They log in with this number
+  { name: "phone", placeholder: "Phone number", autoComplete: "username" },
+  { name: "email", placeholder: "Email address", autoComplete: "email" },
   { name: "panNo", placeholder: "PAN number (optional)", listers: true },
   { name: "agencyName", placeholder: "Agency / company name (optional)", agentOnly: true },
   { name: "workingAreas", placeholder: "Areas you cover, e.g. Baneshwor, Koteshwor (optional)", agentOnly: true },
@@ -76,6 +78,7 @@ const RentalRegister = () => {
         const { phone, ...rest } = data;
         const result = await registerLandlord({ ...rest, mobile: phone });
         dispatch(setUser(result.user));
+        await offerToSavePassword(phone, data.password, rest.name);
         toast.success("Registered! Now upload your citizenship photos and add your house.");
         router.push("/rent/landlord");
         return;
@@ -84,6 +87,7 @@ const RentalRegister = () => {
         const { phone, ...rest } = data;
         const result = await registerAgent({ ...rest, mobile: phone });
         dispatch(setUser(result.user));
+        await offerToSavePassword(phone, data.password, rest.name);
         toast.success("Registered as agent! Now upload your citizenship photos.");
         router.push("/rent/landlord");
         return;
@@ -91,6 +95,7 @@ const RentalRegister = () => {
       const result = await registerUser(data);
       saveAuth(result);
       dispatch(setUser(result.user));
+      await offerToSavePassword(data.phone, data.password, data.name);
       toast.success("Registered! You can now contact GIGFINE about any room.");
       // Back to the room that sent them here
       const next = new URLSearchParams(window.location.search).get("next");
@@ -160,10 +165,11 @@ const RentalRegister = () => {
 
           <form className="register-form" onSubmit={handleSubmit(submitForm)}>
             {FIELDS.filter((f) => ("agentOnly" in f ? mode === "agent" : "listers" in f ? isListerMode : true))
-              .map(({ name, placeholder }) => (
-              <div key={name} className="form-group mb-4">
-                <input type="text" placeholder={placeholder} className="form-control" {...register(name)} />
-                {errors[name] && <p className="text-red text-sm px-1 mt-1">{String(errors[name]?.message)}</p>}
+              .map((f) => (
+              <div key={f.name} className="form-group mb-4">
+                <input type="text" placeholder={f.placeholder} className="form-control"
+                  autoComplete={"autoComplete" in f ? f.autoComplete : "off"} {...register(f.name)} />
+                {errors[f.name] && <p className="text-red text-sm px-1 mt-1">{String(errors[f.name]?.message)}</p>}
               </div>
             ))}
 
@@ -173,6 +179,7 @@ const RentalRegister = () => {
                   type={show ? "text" : "password"}
                   placeholder="Password"
                   className="form-control"
+                  autoComplete="new-password"
                   {...register("password")}
                 />
                 {show ? (
