@@ -58,22 +58,22 @@ export default function VisitRequests({ onOpenHouse }: { onOpenHouse: (userId: n
 
   return (
     <>
-      <div className="flex flex-wrap gap-2 items-center mb-4">
-        <select className="form-control py-2! h-11! w-auto!" value={status} onChange={(e) => setStatus(e.target.value)}>
+      <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
+        <select className="form-control w-auto!" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">All statuses</option>
           {Object.entries(STATUSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
-        {!loading && <span className="text-sm text-gray-500">{visits.length} request(s)</span>}
+        {!loading && <span className="ml-auto text-[13px] text-gray-500">{visits.length} request(s)</span>}
       </div>
 
       {loading ? (
         <div className="flex justify-center py-8"><LoadingSvg /></div>
       ) : visits.length === 0 ? (
-        <div className="bg-white rounded-xl shadow p-8 text-center text-gray-500">Nothing here.</div>
+        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-8 text-center text-[13px] text-gray-400">Nothing here.</div>
       ) : (
         <div className="flex flex-col gap-3">
           {visits.map((v) => (
-            <div key={v.id} className="bg-white rounded-xl shadow p-4 grid md:grid-cols-3 gap-4">
+            <div key={v.id} className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 grid md:grid-cols-3 gap-4">
               {/* When */}
               <div className="flex flex-col gap-1 text-sm">
                 <div className="flex flex-wrap items-center gap-2">

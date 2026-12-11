@@ -5,7 +5,9 @@ import { apiErrorMessage } from "@/api/config";
 import DeleteBtn from "@/app/components/crudOperationBtns/deleteBtn";
 import LoadingSvg from "@/app/components/loader/loadingSvg";
 import { useEffect, useState } from "react";
+import { tabBtn as tabCls, tabsWrap } from "@/app/components/ui/panel";
 import toast from "react-hot-toast";
+import { FaUserMinus, FaUserPlus } from "react-icons/fa";
 
 type ListRole = "admin" | "business" | "landlord" | "agent";
 
@@ -94,9 +96,7 @@ export default function RoleManagement() {
   const tabBtn = (role: ListRole, label: string) => (
     <button
       onClick={() => setListRole(role)}
-      className={`px-4 py-2 rounded-lg cursor-pointer ${
-        listRole === role ? "bg-secondary text-white" : "bg-gray-200 text-secondary"
-      }`}
+      className={tabCls(listRole === role)}
     >
       {label}
     </button>
@@ -104,11 +104,11 @@ export default function RoleManagement() {
 
   return (
     <>
-      <div className="grid md:grid-cols-2 gap-4 mb-6">
+      <div className="grid md:grid-cols-2 gap-4 mb-5">
         {/* Assign */}
-        <form onSubmit={handleAssign} className="bg-white p-4 rounded-xl shadow flex flex-col gap-3">
-          <h3 className="h5 mb-0">Give a role</h3>
-          <p className="text-sm text-gray-500 mb-0">
+        <form onSubmit={handleAssign} className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex flex-col gap-3">
+          <h3 className="h5 mb-0 flex items-center gap-2"><span className="inline-flex size-8 items-center justify-center rounded-full bg-green-50 text-green-700"><FaUserPlus size={13} /></span>Give a role</h3>
+          <p className="mb-0 text-[11px] text-gray-400">
             Adds the role to the user with this phone number. Their other roles stay.
           </p>
           <input
@@ -135,9 +135,9 @@ export default function RoleManagement() {
         </form>
 
         {/* Remove */}
-        <form onSubmit={handleRemove} className="bg-white p-4 rounded-xl shadow flex flex-col gap-3">
-          <h3 className="h5 mb-0">Remove roles</h3>
-          <p className="text-sm text-gray-500 mb-0">
+        <form onSubmit={handleRemove} className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex flex-col gap-3">
+          <h3 className="h5 mb-0 flex items-center gap-2"><span className="inline-flex size-8 items-center justify-center rounded-full bg-red-50 text-red-600"><FaUserMinus size={13} /></span>Remove roles</h3>
+          <p className="mb-0 text-[11px] text-gray-400">
             Removes every role. The user keeps only the default passenger role.
           </p>
           <select
@@ -155,23 +155,23 @@ export default function RoleManagement() {
             value={removeValue}
             onChange={(e) => setRemoveValue(e.target.value)}
           />
-          <button type="submit" className="btn py-2" disabled={busy}>
+          <button type="submit" className="btn py-2 border-red-200! text-red-600! hover:bg-red-50!" disabled={busy}>
             Remove all roles
           </button>
         </form>
       </div>
 
-      <div className="flex flex-wrap gap-2 mb-4">
+      <div className={tabsWrap}>
         {tabBtn("admin", "Admins")}
         {tabBtn("business", "Businesses")}
         {tabBtn("landlord", "Landlords")}
         {tabBtn("agent", "Agents")}
       </div>
 
-      <div className="relative rounded-xl bg-white px-3 lg:px-6 pt-6 pb-6 shadow">
+      <div className="relative rounded-xl bg-white px-3 lg:px-6 pt-6 pb-6 border border-gray-100 shadow-sm">
         <div className="overflow-x-auto">
           <table className="min-w-full w-full border-collapse text-sm">
-            <thead className="bg-secondary/20 text-secondary">
+            <thead className="border-b border-gray-200 bg-secondary/5 text-secondary">
               <tr>
                 <th className="px-4 py-3 text-start">User ID</th>
                 <th className="px-4 py-3 text-start">Name</th>
@@ -192,7 +192,7 @@ export default function RoleManagement() {
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="pt-6 text-center text-gray-500">
+                  <td colSpan={6} className="py-10 text-center text-[13px] text-gray-400">
                     No users with this role.
                   </td>
                 </tr>

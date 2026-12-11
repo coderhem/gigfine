@@ -17,9 +17,10 @@ import type { BusinessRef, Order, OrderRider } from "@/app/business/orders/_comp
 import LoadingSvg from "@/app/components/loader/loadingSvg";
 import { Fragment, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { FaChevronDown, FaChevronRight, FaFileExcel, FaFilePdf, FaStar } from "react-icons/fa";
+import { FaCheckCircle, FaChevronDown, FaChevronRight, FaClipboardList, FaFileExcel, FaFilePdf, FaHourglassHalf, FaStar, FaUsers } from "react-icons/fa";
+import { KpiCard, KpiRow } from "@/app/components/ui/panel";
 
-const badge = "inline-block rounded-full px-2 py-0.5 text-xs font-semibold";
+const badge = "inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold";
 
 // Admin: every service order (ride-sharing company → riders → garages), newest 300.
 // Read only (no admin approval, user decision 2026-12-03); Excel / PDF per order.
@@ -50,9 +51,22 @@ export default function ServiceOrders() {
   const download = (id: number, pdf: boolean) =>
     downloadOrderAdmin(id, pdf).catch((err) => toast.error(apiErrorMessage(err, "Download failed")));
 
+  const all = orders ?? [];
+  const riders = all.reduce((t, o) => t + (o.counts?.total ?? 0), 0);
+  const served = all.reduce((t, o) => t + (o.counts?.completed ?? 0), 0);
+
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-end gap-3 rounded-xl bg-white p-4 shadow">
+      <KpiRow>
+        <KpiCard icon={<FaClipboardList size={15} />} label="Orders" value={orders ? all.length : "…"} hint="newest 300" />
+        <KpiCard icon={<FaHourglassHalf size={15} />} label="Open / waiting" tone="bg-amber-50 text-amber-700"
+          value={all.filter((o) => o.status === "OPEN" || o.status === "PENDING").length} />
+        <KpiCard icon={<FaUsers size={16} />} label="Riders" value={riders} hint="on these orders" />
+        <KpiCard icon={<FaCheckCircle size={16} />} label="Served" tone="bg-green-50 text-green-700" value={served}
+          hint={riders ? `${Math.round((served * 100) / riders)}% of riders` : undefined} />
+      </KpiRow>
+
+      <div className="mb-5 flex flex-wrap items-end gap-4 rounded-xl border border-gray-200 bg-gray-50 p-4">
         <label className="flex flex-col text-sm">
           Status
           <select className="form-control py-2!" value={status} onChange={(e) => { setOrders(null); setStatus(e.target.value); }}>
@@ -66,14 +80,14 @@ export default function ServiceOrders() {
           Search
           <input className="form-control py-2!" placeholder="Order, company or garage" value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
-        <p className="mb-1 ml-auto text-sm text-gray-500">
-          Total: <span className="font-semibold text-primary">{shown.length}</span> orders
+        <p className="mb-1 ml-auto text-[13px] text-gray-500">
+          Showing <span className="font-bold text-secondary">{shown.length}</span> of {all.length} orders
         </p>
       </div>
 
-      <div className="overflow-x-auto rounded-xl bg-white px-3 py-4 shadow lg:px-6">
+      <div className="overflow-x-auto rounded-xl bg-white px-3 py-4 border border-gray-100 shadow-sm lg:px-6">
         <table className="min-w-full w-full border-collapse text-sm">
-          <thead className="bg-secondary/20 text-secondary">
+          <thead className="border-b border-gray-200 bg-secondary/5 text-secondary">
             <tr>
               <th className="px-3 py-3" />
               <th className="px-3 py-3 text-start">Order</th>
@@ -89,15 +103,15 @@ export default function ServiceOrders() {
             {orders === null ? (
               <tr><td colSpan={8} className="py-6"><div className="flex justify-center"><LoadingSvg /></div></td></tr>
             ) : shown.length === 0 ? (
-              <tr><td colSpan={8} className="pt-6 text-center text-gray-500">No service orders.</td></tr>
+              <tr><td colSpan={8} className="py-10 text-center text-[13px] text-gray-400">No service orders.</td></tr>
             ) : (
               shown.map((o) => (
                 <Fragment key={o.id}>
-                  <tr className="border-b border-secondary/20 align-top hover:bg-gray-300/20 cursor-pointer" onClick={() => setOpen(open === o.id ? null : o.id)}>
+                  <tr className="align-top transition-colors hover:bg-secondary/5 cursor-pointer" onClick={() => setOpen(open === o.id ? null : o.id)}>
                     <td className="px-3 py-3 text-gray-400">{open === o.id ? <FaChevronDown /> : <FaChevronRight />}</td>
-                    <td className="px-3 py-3 font-semibold">
+                    <td className="px-3 py-3 font-semibold text-[#0A3D6E]">
                       {o.title}
-                      <div className="text-xs font-normal text-gray-500">#{o.id}</div>
+                      <div className="text-[11px] font-normal text-gray-400">#{o.id}</div>
                     </td>
                     <td className="px-3 py-3">{o.rideBusiness?.name}</td>
                     <td className="px-3 py-3">
@@ -133,7 +147,7 @@ export default function ServiceOrders() {
                     </td>
                   </tr>
                   {open === o.id && (
-                    <tr className="bg-gray-50">
+                    <tr className="bg-secondary/[0.03]">
                       <td />
                       <td colSpan={7} className="px-3 py-4">
                         {o.description && <p className="mb-3 text-gray-600">{o.description}</p>}
@@ -143,8 +157,8 @@ export default function ServiceOrders() {
                               .map((g: BusinessRef) => `${g.name} declined: “${g.note}”`).join(" · ")}
                           </p>
                         )}
-                        <table className="min-w-full text-xs">
-                          <thead className="text-left text-gray-500">
+                        <table className="min-w-full rounded-lg bg-white text-xs">
+                          <thead className="text-left">
                             <tr>
                               <th className="py-1 pr-3">Rider</th>
                               <th className="py-1 pr-3">Phone</th>

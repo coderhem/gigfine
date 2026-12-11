@@ -16,8 +16,10 @@ import Pagination from "@/app/components/paginationUI/pagination";
 import { mapsLink } from "@/app/rent/_components/locationMap";
 import { Fancybox as NativeFancybox } from "@fancyapps/ui";
 import dynamic from "next/dynamic";
+import { KpiCard, KpiRow } from "@/app/components/ui/panel";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { FaBuilding, FaCarSide, FaCheckCircle, FaHourglassHalf, FaTools } from "react-icons/fa";
 
 const PER_PAGE = 10;
 
@@ -220,7 +222,7 @@ export default function BusinessSection() {
   const docButton = (fileName: string | null, label: string) =>
     fileName ? (
       <button
-        className="text-xs underline text-secondary hover:text-primary cursor-pointer"
+        className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-[12px] font-medium text-gray-700 transition-all hover:border-secondary hover:text-secondary cursor-pointer"
         onClick={() => openDocument(fileName)}
       >
         {label}
@@ -231,11 +233,19 @@ export default function BusinessSection() {
 
   return (
     <>
-      <p className="mb-3 text-sm text-gray-500">
-        Total: <span className="font-semibold text-primary">{businesses.length}</span> businesses
-      </p>
+      <KpiRow>
+        <KpiCard icon={<FaBuilding size={16} />} label="Businesses" value={businesses.length} hint="matching the filters" />
+        <KpiCard icon={<FaCheckCircle size={16} />} label="Approved" tone="bg-green-50 text-green-700"
+          value={businesses.filter((b) => b.status === "APPROVED").length} />
+        <KpiCard icon={<FaHourglassHalf size={15} />} label="Pending"
+          tone={businesses.some((b) => b.status === "PENDING") ? "bg-amber-50 text-amber-700" : "bg-gray-100 text-gray-400"}
+          value={businesses.filter((b) => b.status === "PENDING").length} hint="waiting for approval" />
+        <KpiCard icon={<FaCarSide size={16} />} label="Ride-sharing · Garages"
+          value={`${businesses.filter((b) => b.type === "RIDE_SHARING").length} · ${businesses.filter((b) => b.type === "GARAGE").length}`}
+          hint={<span className="inline-flex items-center gap-1"><FaTools size={9} /> can work together</span>} />
+      </KpiRow>
 
-      <div className="mb-4 flex flex-wrap gap-3 items-end bg-white p-4 rounded-xl shadow">
+      <div className="mb-5 flex flex-wrap gap-4 items-end rounded-xl border border-gray-200 bg-gray-50 p-4">
         <label className="flex flex-col text-sm">
           Status
           <select
@@ -285,10 +295,10 @@ export default function BusinessSection() {
         </button>
       </div>
 
-      <div className="relative rounded-xl bg-white px-3 lg:px-6 pt-6 pb-14 shadow">
+      <div className="relative rounded-xl bg-white px-3 lg:px-6 pt-6 pb-14 border border-gray-100 shadow-sm">
         <div className="overflow-x-auto">
           <table className="min-w-full w-full border-collapse text-sm">
-            <thead className="bg-secondary/20 text-secondary">
+            <thead className="border-b border-gray-200 bg-secondary/5 text-secondary">
               <tr>
                 <th className="px-4 py-3 text-start">S.No.</th>
                 <th className="px-4 py-3 text-start">Business</th>
@@ -315,7 +325,7 @@ export default function BusinessSection() {
                 </tr>
               ) : businesses.length === 0 ? (
                 <tr>
-                  <td colSpan={12} className="pt-6 text-center text-gray-500">
+                  <td colSpan={12} className="py-10 text-center text-[13px] text-gray-400">
                     No businesses found.
                   </td>
                 </tr>
@@ -325,7 +335,7 @@ export default function BusinessSection() {
                   .map((b, i) => (
                     <tr
                       key={b.id}
-                      className="border-b border-secondary/20 hover:bg-gray-300/20"
+                      className="transition-colors hover:bg-secondary/5"
                     >
                       <td className="px-4 py-3">{(page - 1) * PER_PAGE + i + 1}</td>
                       <td className="px-4 py-3">
@@ -358,7 +368,7 @@ export default function BusinessSection() {
                             b.categories.map((c: Category) => (
                               <span
                                 key={c.id}
-                                className="text-xs px-2 py-0.5 rounded bg-secondary/10 whitespace-nowrap"
+                                className="inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold bg-secondary/10 whitespace-nowrap"
                               >
                                 {c.name}
                               </span>
@@ -366,7 +376,7 @@ export default function BusinessSection() {
                           )}
                         </div>
                         <button
-                          className="text-xs underline text-secondary hover:text-primary cursor-pointer"
+                          className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-[12px] font-medium text-gray-700 transition-all hover:border-secondary hover:text-secondary cursor-pointer"
                           onClick={() => openCategories(b)}
                         >
                           {(b.categories ?? []).length ? "Edit" : "Set"}
@@ -453,7 +463,7 @@ export default function BusinessSection() {
       </div>
 
       {catEdit && (
-        <div className="fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[1000] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-4">
             <h3 className="h6 mb-1">Categories: {catEdit.name}</h3>
             <p className="text-xs text-gray-500 mb-3">
@@ -503,7 +513,7 @@ export default function BusinessSection() {
       )}
 
       {pinEdit && (
-        <div className="fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[1000] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-xl shadow-xl w-full max-w-lg p-4">
             <h3 className="h6 mb-1">Map pin: {pinEdit.name}</h3>
             <p className="text-xs text-gray-500 mb-2">

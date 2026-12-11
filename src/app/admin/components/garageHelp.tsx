@@ -13,6 +13,7 @@ import LoadingSvg from "@/app/components/loader/loadingSvg";
 import { mapsLink } from "@/app/rent/_components/locationMap";
 import { Fancybox as NativeFancybox } from "@fancyapps/ui";
 import { useEffect, useState } from "react";
+import { tabBtn as tabCls, tabsWrap } from "@/app/components/ui/panel";
 import toast from "react-hot-toast";
 
 // Breakdown help (the app's Garage tab): a rider's vehicle broke down, nearby garages were told,
@@ -157,9 +158,7 @@ export default function GarageHelp() {
   const tabBtn = (t: Tab, label: string) => (
     <button
       onClick={() => setTab(t)}
-      className={`px-4 py-2 rounded-lg cursor-pointer ${
-        tab === t ? "bg-secondary text-white" : "bg-gray-200 text-secondary"
-      }`}
+      className={tabCls(tab === t)}
     >
       {label}
     </button>
@@ -176,21 +175,23 @@ export default function GarageHelp() {
               setTab("requests");
               setStatus(status === s ? "" : s);
             }}
-            className={`bg-white rounded-xl shadow p-3 text-left cursor-pointer border-2 ${
-              status === s && tab === "requests" ? "border-primary" : "border-transparent"
+            className={`rounded-xl border bg-white p-4 text-left shadow-sm transition-all cursor-pointer hover:border-secondary/40 ${
+              status === s && tab === "requests" ? "border-secondary ring-2 ring-secondary/15" : "border-gray-100"
             }`}
           >
-            <div className="text-2xl font-bold text-secondary">{stats[s] ?? 0}</div>
-            <div className="text-xs text-gray-500">{STATUS_LABEL[s]}</div>
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">{STATUS_LABEL[s]}</div>
+            <div className="text-[20px] font-bold leading-tight text-[#0A3D6E]">{stats[s] ?? 0}</div>
           </button>
         ))}
       </div>
 
-      <div className="flex flex-wrap gap-2 mb-4 items-center">
-        {tabBtn("requests", "Requests")}
-        {tabBtn("garages", "Garages")}
+      <div className="flex flex-wrap gap-3 mb-5 items-center">
+        <div className={`${tabsWrap} mb-0`}>
+          {tabBtn("requests", "Requests")}
+          {tabBtn("garages", "Garages")}
+        </div>
         {tab === "requests" && (
-          <select className="form-control py-2! w-auto!" value={status} onChange={(e) => setStatus(e.target.value)}>
+          <select className="form-control w-auto!" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">All statuses</option>
             {STATUSES.map((s) => (
               <option key={s} value={s}>
@@ -199,12 +200,12 @@ export default function GarageHelp() {
             ))}
           </select>
         )}
-        <button className="btn py-2" onClick={load}>
+        <button className="btn py-2 ml-auto" onClick={load}>
           Refresh
         </button>
       </div>
 
-      <div className="relative rounded-xl bg-white px-3 lg:px-6 pt-6 pb-6 shadow">
+      <div className="relative rounded-xl bg-white px-3 lg:px-6 pt-6 pb-6 border border-gray-100 shadow-sm">
         <div className="overflow-x-auto">
           {loading ? (
             <div className="flex justify-center py-6">
@@ -212,7 +213,7 @@ export default function GarageHelp() {
             </div>
           ) : tab === "requests" ? (
             <table className="min-w-full w-full border-collapse text-sm">
-              <thead className="bg-secondary/20 text-secondary">
+              <thead className="border-b border-gray-200 bg-secondary/5 text-secondary">
                 <tr>
                   <th className="px-3 py-3 text-start">Asked</th>
                   <th className="px-3 py-3 text-start">Vehicle</th>
@@ -227,7 +228,7 @@ export default function GarageHelp() {
               <tbody className="text-gray-700">
                 {requests.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="pt-6 text-center text-gray-500">
+                    <td colSpan={8} className="py-10 text-center text-[13px] text-gray-400">
                       No help requests here.
                     </td>
                   </tr>
@@ -312,7 +313,7 @@ export default function GarageHelp() {
             </table>
           ) : (
             <table className="min-w-full w-full border-collapse text-sm">
-              <thead className="bg-secondary/20 text-secondary">
+              <thead className="border-b border-gray-200 bg-secondary/5 text-secondary">
                 <tr>
                   <th className="px-3 py-3 text-start">Garage</th>
                   <th className="px-3 py-3 text-start">Approval</th>
@@ -325,7 +326,7 @@ export default function GarageHelp() {
               <tbody className="text-gray-700">
                 {garages.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="pt-6 text-center text-gray-500">
+                    <td colSpan={6} className="py-10 text-center text-[13px] text-gray-400">
                       No garages yet. Set a business&apos;s type to &quot;Garage / Workshop&quot; in Businesses.
                     </td>
                   </tr>
@@ -381,7 +382,7 @@ export default function GarageHelp() {
       </div>
 
       {chat && (
-        <div className="fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[1000] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-xl shadow-xl w-full max-w-lg p-4 max-h-[85vh] flex flex-col">
             <h3 className="h6 mb-1">
               Chat #{chat.request.id}: {chat.request.requesterName} ↔ {chat.request.garageName}

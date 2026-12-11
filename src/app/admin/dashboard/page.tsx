@@ -23,7 +23,7 @@ import { REPORT_STATUS_LABEL } from "@/api/problem";
 import ReportAttachments from "@/app/components/reportAttachments";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { FaBell, FaBiking, FaBuilding, FaClipboardList, FaCogs, FaHandshake, FaHome, FaTags, FaTools, FaTrashAlt, FaUser, FaUserShield } from "react-icons/fa";
+import { FaCheckCircle, FaHourglassHalf, FaBell, FaBiking, FaBuilding, FaClipboardList, FaCogs, FaHandshake, FaHome, FaTags, FaTools, FaTrashAlt, FaUser, FaUserShield } from "react-icons/fa";
 import { MdLogout, MdMenu, MdMenuOpen, MdOutlineReportProblem, MdVerified } from "react-icons/md";
 import LoadingSvg from "../../components/loader/loadingSvg";
 import DeleteBtn from "../../components/crudOperationBtns/deleteBtn";
@@ -31,6 +31,7 @@ import toast from "react-hot-toast";
 import { HiShieldCheck } from "react-icons/hi2";
 import Pagination from "@/app/components/paginationUI/pagination";
 import AdminFooter from "@/app/components/footer/adminFooter";
+import { KpiCard, KpiRow } from "@/app/components/ui/panel";
 import BusinessSection from "../components/businessSection";
 import CategorySection from "../components/categorySection";
 import CollabSection from "../components/collabSection";
@@ -105,6 +106,24 @@ const MENU_TITLE: Record<MenuType, string> = {
   garage: "Garage help",
   deletion: "Account deletion",
   verified: "Verified (blue tick)",
+};
+
+// Icon of each menu: the sidebar and the top bar's title chip
+const MENU_ICON: Record<MenuType, ReactNode> = {
+  riders: <FaBiking />,
+  passengers: <FaUser />,
+  reports: <MdOutlineReportProblem />,
+  businesses: <FaBuilding />,
+  categories: <FaTags />,
+  collabs: <FaHandshake />,
+  parts: <FaCogs />,
+  orders: <FaClipboardList />,
+  roles: <FaUserShield />,
+  notifications: <FaBell />,
+  rentals: <FaHome />,
+  garage: <FaTools />,
+  deletion: <FaTrashAlt />,
+  verified: <MdVerified />,
 };
 
 // These sections have their own filters and counts
@@ -382,7 +401,7 @@ export default function Dashboard() {
     saveSidebar(showing ? "collapsed" : "expanded");
   };
 
-  const menuBtn = (menu: MenuType, icon: ReactNode, label: string, badge = 0) => (
+  const menuBtn = (menu: MenuType, label: string, badge = 0) => (
     <button
       title={label}
       onClick={() => {
@@ -390,19 +409,19 @@ export default function Dashboard() {
         // Picking a page on a small screen closes the menu again
         if (expanded && !isWide()) saveSidebar(null);
       }}
-      className={`relative w-full rounded-lg p-3 text-left transition cursor-pointer bg-gray-200/20 text-white flex gap-3 items-center ${sb.center} ${
-        activeMenu === menu ? "bg-primary" : "hover:bg-white/10"
+      className={`relative w-full rounded-lg px-3 py-2.5 text-left text-[14px] font-medium transition-all duration-200 cursor-pointer flex gap-3 items-center ${sb.center} ${
+        activeMenu === menu ? "bg-white text-secondary shadow-sm font-semibold" : "text-white/85 hover:bg-white/10 hover:text-white"
       }`}
     >
-      <span className="shrink-0 text-lg">{icon}</span>
+      <span className="shrink-0 text-base">{MENU_ICON[menu]}</span>
       <span className={`${sb.label} truncate`}>{label}</span>
       {badge > 0 && (
         <>
-          <span className={`${collapsed ? "hidden" : expanded ? "inline-flex" : "hidden lg:inline-flex"} ml-auto min-w-6 h-6 px-1.5 rounded-full bg-white text-primary text-xs font-bold items-center justify-center`}>
+          <span className={`${collapsed ? "hidden" : expanded ? "inline-flex" : "hidden lg:inline-flex"} ml-auto min-w-6 h-6 px-1.5 rounded-full bg-primary text-white text-[11px] font-bold items-center justify-center`}>
             {badge > 99 ? "99+" : badge}
           </span>
           {/* Icons only: a dot on the icon instead of the count */}
-          <span className={`${collapsed ? "" : expanded ? "hidden" : "lg:hidden"} absolute top-1.5 right-1.5 size-2.5 rounded-full bg-white ring-2 ring-primary`} />
+          <span className={`${collapsed ? "" : expanded ? "hidden" : "lg:hidden"} absolute top-1.5 right-1.5 size-2.5 rounded-full bg-primary ring-2 ring-white`} />
         </>
       )}
     </button>
@@ -420,7 +439,7 @@ export default function Dashboard() {
 
   const emptyRow = (colSpan: number, text: string) => (
     <tr>
-      <td colSpan={colSpan} className="pt-6 text-center text-gray-500">
+      <td colSpan={colSpan} className="py-10 text-center text-[13px] text-gray-400">
         {text}
       </td>
     </tr>
@@ -431,7 +450,7 @@ export default function Dashboard() {
   );
 
   return (
-    <div className="flex min-h-screen bg-gray-100">
+    <div className="panel flex min-h-screen bg-gray-100">
       {/* Sidebar: brand, scrollable menu, logout pinned at the bottom (h-dvh = mobile-safe height) */}
       {overlayOpen && (
         <div className="lg:hidden fixed inset-0 z-90 bg-black/40" onClick={() => saveSidebar(null)} />
@@ -444,21 +463,21 @@ export default function Dashboard() {
           </span>
         </div>
 
-        <nav className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-2 lg:p-3 space-y-2">
-          {menuBtn("riders", <FaBiking />, "Rider Details")}
-          {menuBtn("passengers", <FaUser />, "Passenger Details")}
-          {menuBtn("reports", <MdOutlineReportProblem />, "User Reports", unseenCount)}
-          {menuBtn("businesses", <FaBuilding />, "Businesses")}
-          {menuBtn("categories", <FaTags />, "Categories")}
-          {menuBtn("collabs", <FaHandshake />, "Collabs")}
-          {menuBtn("parts", <FaCogs />, "Parts")}
-          {menuBtn("orders", <FaClipboardList />, "Service orders")}
-          {menuBtn("roles", <FaUserShield />, "Role Management")}
-          {menuBtn("notifications", <FaBell />, "Notifications")}
-          {menuBtn("rentals", <FaHome />, "Rentals")}
-          {menuBtn("garage", <FaTools />, "Garage help")}
-          {menuBtn("deletion", <FaTrashAlt />, "Account deletion")}
-          {menuBtn("verified", <MdVerified />, "Verified")}
+        <nav className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-2 lg:p-3 space-y-1">
+          {menuBtn("riders", "Rider Details")}
+          {menuBtn("passengers", "Passenger Details")}
+          {menuBtn("reports", "User Reports", unseenCount)}
+          {menuBtn("businesses", "Businesses")}
+          {menuBtn("categories", "Categories")}
+          {menuBtn("collabs", "Collabs")}
+          {menuBtn("parts", "Parts")}
+          {menuBtn("orders", "Service orders")}
+          {menuBtn("roles", "Role Management")}
+          {menuBtn("notifications", "Notifications")}
+          {menuBtn("rentals", "Rentals")}
+          {menuBtn("garage", "Garage help")}
+          {menuBtn("deletion", "Account deletion")}
+          {menuBtn("verified", "Verified")}
         </nav>
 
         <div className="shrink-0 border-t border-white/20 p-2 lg:p-3">
@@ -489,7 +508,10 @@ export default function Dashboard() {
                 </>
               )}
             </button>
-            <h2 className="truncate text-lg md:text-xl font-semibold text-secondary mb-0">
+            <span className="max-sm:hidden inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary/10 text-secondary">
+              {MENU_ICON[activeMenu]}
+            </span>
+            <h2 className="truncate text-[17px] font-bold text-[#0A3D6E] mb-0">
               {MENU_TITLE[activeMenu]}{" "}
               {showSearch && (
                 <span className="text-primary">({activeCount[activeMenu] ?? "…"})</span>
@@ -503,7 +525,7 @@ export default function Dashboard() {
               placeholder="Search..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 pr-9 outline-none transition focus:border-secondary"
+              className="h-[38px] w-full rounded-lg border border-gray-300 bg-white px-3 pr-9 text-[13px] outline-none transition focus:border-secondary focus:ring-2 focus:ring-secondary/20"
             />
             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
               🔍
@@ -511,15 +533,15 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="flex-1">
+        <div key={activeMenu} className="flex-1 animate-fadeIn">
         {/* Riders */}
         {activeMenu === "riders" && (
           <>
-            <div className="relative rounded-xl bg-white px-3 lg:px-6 pt-6 pb-14 shadow">
+            <div className="relative rounded-xl bg-white px-3 lg:px-6 pt-6 pb-14 border border-gray-100 shadow-sm">
               <div className="overflow-x-auto">
-                <table className="min-w-full">
+                <table className="min-w-full w-full border-collapse">
                   <thead>
-                    <tr className="border-b">
+                    <tr className="border-b border-gray-200 bg-secondary/5">
                       <th className="p-2 lg:p-3 text-start">S.No.</th>
                       <th className="p-2 lg:p-3 text-left">Name</th>
                       <th className="p-2 lg:p-3 text-left">Vehicle No.</th>
@@ -535,7 +557,7 @@ export default function Dashboard() {
                       : listRows.length === 0
                         ? emptyRow(7, listSearch ? "No rider found." : "There are no riders at this time.")
                         : listRows.map((item, i) => (
-                            <tr key={item.id}>
+                            <tr key={item.id} className="transition-colors hover:bg-secondary/5">
                               <td className="p-2 lg:p-3">
                                 {(page - 1) * PER_PAGE + i + 1}
                               </td>
@@ -583,11 +605,11 @@ export default function Dashboard() {
         {/* Passengers */}
         {activeMenu === "passengers" && (
           <>
-            <div className="relative rounded-xl bg-white px-3 lg:px-6 pt-6 pb-14 shadow">
+            <div className="relative rounded-xl bg-white px-3 lg:px-6 pt-6 pb-14 border border-gray-100 shadow-sm">
               <div className="overflow-x-auto">
-                <table className="min-w-full">
+                <table className="min-w-full w-full border-collapse">
                   <thead>
-                    <tr className="border-b">
+                    <tr className="border-b border-gray-200 bg-secondary/5">
                       <th className="p-2 lg:p-3 text-start">S.No.</th>
                       <th className="p-2 lg:p-3 text-left">Name</th>
                       <th className="p-2 lg:p-3 text-left">Email</th>
@@ -601,7 +623,7 @@ export default function Dashboard() {
                       : listRows.length === 0
                         ? emptyRow(5, listSearch ? "No passenger found." : "There are no passengers at this time.")
                         : listRows.map((item, i) => (
-                            <tr key={item.userId}>
+                            <tr key={item.userId} className="transition-colors hover:bg-secondary/5">
                               <td className="p-2 lg:p-3">
                                 {(page - 1) * PER_PAGE + i + 1}
                               </td>
@@ -643,7 +665,16 @@ export default function Dashboard() {
         {/* Reports */}
         {activeMenu === "reports" && (
           <>
-            <div className="mb-4 flex flex-wrap gap-3 items-end bg-white p-4 rounded-xl shadow">
+            <KpiRow>
+              <KpiCard icon={<MdOutlineReportProblem size={17} />} label="Reports" value={reports.length} hint="all loaded" />
+              <KpiCard icon={<FaBell size={14} />} label="New" value={unseenCount} hint="not seen yet"
+                tone={unseenCount ? "bg-primary/10 text-primary" : "bg-gray-100 text-gray-400"} />
+              <KpiCard icon={<FaHourglassHalf size={14} />} label="Pending / review" tone="bg-amber-50 text-amber-700"
+                value={reports.filter((r) => r.status === "PENDING" || r.status === "UNDER_REVIEW").length} />
+              <KpiCard icon={<FaCheckCircle size={15} />} label="Resolved" tone="bg-green-50 text-green-700"
+                value={reports.filter((r) => r.status === "RESOLVED").length} />
+            </KpiRow>
+            <div className="mb-5 flex flex-wrap gap-4 items-end rounded-xl border border-gray-200 bg-gray-50 p-4">
               <label className="flex flex-col text-sm">
                 Status
                 <select
@@ -726,10 +757,10 @@ export default function Dashboard() {
               )}
             </div>
 
-            <div className="relative rounded-xl bg-white px-3 lg:px-6 pt-6 pb-14 shadow">
+            <div className="relative rounded-xl bg-white px-3 lg:px-6 pt-6 pb-14 border border-gray-100 shadow-sm">
               <div className="overflow-x-auto">
                 <table className="min-w-full w-full border-collapse text-sm">
-                  <thead className="bg-secondary/20 text-secondary">
+                  <thead className="border-b border-gray-200 bg-secondary/5 text-secondary">
                     <tr>
                       <th className="px-4 py-3 text-start">S.No.</th>
                       <th className="px-4 py-3 text-start">Name</th>

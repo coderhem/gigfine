@@ -46,7 +46,7 @@ const PassengerDetails = (props: Props) => {
           Passenger Details
         </h1>
 
-        <div className="rounded-xl bg-white px-6 pt-6 pb-14 shadow relative">
+        <div className="rounded-xl bg-white px-6 pt-6 pb-14 border border-gray-100 shadow-sm relative">
           <div className="overflow-x-auto">
             <table className="min-w-full">
               <thead>
@@ -101,7 +101,7 @@ const PassengerDetails = (props: Props) => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={7} className="pt-6 text-center text-gray-500">
+                    <td colSpan={7} className="py-10 text-center text-[13px] text-gray-400">
                       There are no passengers at this time.
                     </td>
                   </tr>

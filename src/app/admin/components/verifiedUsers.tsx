@@ -124,15 +124,15 @@ export default function VerifiedUsers() {
 
   return (
     <>
-      <p className="text-sm text-gray-600 mb-4">
+      <p className="mb-5 rounded-xl border border-secondary/15 bg-secondary/5 px-4 py-3 text-[13px] text-[#0A3D6E]">
         People of ride-sharing companies (CEO, manager, …). Verified people show with the <BlueTick /> blue tick,
         designation and company on their posts in the app, and anyone can follow them. Only the follower count is
         shown, never who follows.
       </p>
 
-      <div className="flex flex-wrap gap-2 mb-4 items-center">
+      <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
         <select
-          className="form-control py-2! w-auto!"
+          className="form-control w-auto!"
           value={status}
           onChange={(e) => {
             setLoading(true);
@@ -154,7 +154,7 @@ export default function VerifiedUsers() {
         </button>
       </div>
 
-      <div className="relative rounded-xl bg-white px-3 lg:px-6 pt-6 pb-6 shadow">
+      <div className="relative rounded-xl bg-white px-3 lg:px-6 pt-6 pb-6 border border-gray-100 shadow-sm">
         <div className="overflow-x-auto">
           {loading ? (
             <div className="flex justify-center py-6">
@@ -162,7 +162,7 @@ export default function VerifiedUsers() {
             </div>
           ) : (
             <table className="min-w-full w-full border-collapse text-sm">
-              <thead className="bg-secondary/20 text-secondary">
+              <thead className="border-b border-gray-200 bg-secondary/5 text-secondary">
                 <tr>
                   <th className="px-3 py-3 text-start">Person</th>
                   <th className="px-3 py-3 text-start">Designation / company</th>
@@ -175,7 +175,7 @@ export default function VerifiedUsers() {
               <tbody className="text-gray-700">
                 {rows.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="pt-6 text-center text-gray-500">
+                    <td colSpan={6} className="py-10 text-center text-[13px] text-gray-400">
                       Nobody here.
                     </td>
                   </tr>
@@ -303,7 +303,7 @@ function UserPicker({ onClose, onPick }: { onClose: () => void; onPick: (u: { us
   const shown = users ?? [];
 
   return (
-    <div className="fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[1000] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
       <div className="bg-white rounded-xl shadow w-full max-w-lg p-5" onClick={(e) => e.stopPropagation()}>
         <h3 className="text-lg font-semibold text-secondary mb-3">Choose the user to verify</h3>
         <input
@@ -442,7 +442,7 @@ export function VerifyUserModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[1000] bg-black/50 flex justify-center items-start overflow-y-auto p-2 sm:p-6" onClick={onClose}>
+    <div className="fixed inset-0 z-[1000] bg-black/50 backdrop-blur-sm flex justify-center items-start overflow-y-auto p-2 sm:p-6" onClick={onClose}>
       <div className="bg-white rounded-xl shadow w-full max-w-2xl p-5 my-4" onClick={(e) => e.stopPropagation()}>
         <h3 className="text-lg font-semibold text-secondary mb-1">
           Blue tick: {userName} {current?.verified && <BlueTick />}

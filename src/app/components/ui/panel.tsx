@@ -12,11 +12,22 @@ export const labelCls = "text-[11px] font-bold uppercase tracking-wide text-gray
 export const btnOutline =
   "inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-[13px] font-medium text-gray-700 transition-all hover:border-secondary hover:text-secondary disabled:pointer-events-none disabled:opacity-40 cursor-pointer";
 
+// For DeleteBtn's className (it adds its own red "delete-btn"; these win)
+export const btnDanger =
+  "rounded-lg! border border-red-200 bg-white px-3 py-1 text-[12px]! font-medium text-red-600 hover:bg-red-50 min-w-0!";
+
 export const btnMain = "btn btn-primary inline-flex items-center gap-2 py-2 text-[13px]";
 
 export const thCls = "whitespace-nowrap px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-secondary";
 
 export const tdCls = "border-b border-gray-100 px-3 py-2.5 align-top text-[13px]";
+
+// Segmented tabs: <div className={tabsWrap}><button className={tabBtn(on)}>…</button></div>
+export const tabsWrap = "mb-5 inline-flex flex-wrap items-center gap-1 rounded-full bg-white p-1 shadow-sm border border-gray-100";
+export const tabBtn = (active: boolean) =>
+  `rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer ${
+    active ? "bg-secondary text-white shadow-sm" : "text-secondary hover:bg-secondary/10"
+  }`;
 
 // ---------- pieces ----------
 

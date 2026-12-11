@@ -5,8 +5,10 @@ import { BUSINESS_TYPE_LABEL } from "@/api/business";
 import { apiErrorMessage } from "@/api/config";
 import DeleteBtn from "@/app/components/crudOperationBtns/deleteBtn";
 import LoadingSvg from "@/app/components/loader/loadingSvg";
+import { btnDanger, KpiCard, KpiRow } from "@/app/components/ui/panel";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { FaCarSide, FaGlobe, FaTags, FaTools } from "react-icons/fa";
 
 const TYPE_LABEL = BUSINESS_TYPE_LABEL as Record<string, string>;
 
@@ -88,10 +90,21 @@ export default function CategorySection() {
 
   return (
     <>
+      <KpiRow>
+        <KpiCard icon={<FaTags size={15} />} label="Categories" value={categories.length} />
+        <KpiCard icon={<FaGlobe size={15} />} label="Any type" tone="bg-gray-100 text-gray-500"
+          value={categories.filter((c) => c.businessType == null).length} hint="fit every business" />
+        <KpiCard icon={<FaCarSide size={16} />} label="Ride-sharing"
+          value={categories.filter((c) => c.businessType === "RIDE_SHARING").length} />
+        <KpiCard icon={<FaTools size={15} />} label="Garage" tone="bg-green-50 text-green-700"
+          value={categories.filter((c) => c.businessType === "GARAGE").length} />
+      </KpiRow>
+
       <form
         onSubmit={handleSubmit}
-        className="mb-4 flex flex-wrap gap-3 items-end bg-white p-4 rounded-xl shadow"
+        className="mb-5 flex flex-wrap gap-4 items-end rounded-xl border border-gray-100 bg-white p-4 shadow-sm"
       >
+        <h3 className="h6 mb-0 w-full">{editingId == null ? "New category" : "Edit category"}</h3>
         <label className="flex flex-col text-sm">
           Category name
           <input
@@ -126,17 +139,14 @@ export default function CategorySection() {
             Cancel
           </button>
         )}
-        <p className="w-full text-xs text-gray-500">
+        <p className="mb-0 w-full text-[11px] text-gray-400">
           A category with a business type can only be given to businesses of that type. &quot;Any
           type&quot; fits every business. A category used by businesses cannot move to another type.
         </p>
       </form>
 
-      <div className="mb-3 flex flex-wrap gap-3 items-center justify-between">
-        <p className="text-sm text-gray-500">
-          Total: <span className="font-semibold text-primary">{shown.length}</span> categories
-        </p>
-        <label className="flex items-center gap-2 text-sm">
+      <div className="mb-5 flex flex-wrap gap-4 items-end rounded-xl border border-gray-200 bg-gray-50 p-4">
+        <label className="flex flex-col text-sm w-full sm:w-56">
           Show
           <select
             className="form-control py-1!"
@@ -152,12 +162,15 @@ export default function CategorySection() {
             <option value="ANY">Any type only</option>
           </select>
         </label>
+        <p className="mb-0 ml-auto text-[13px] text-gray-500">
+          Showing <span className="font-bold text-secondary">{shown.length}</span> of {categories.length} categories
+        </p>
       </div>
 
-      <div className="rounded-xl bg-white px-3 lg:px-6 py-6 shadow">
+      <div className="rounded-xl bg-white px-3 lg:px-6 py-6 border border-gray-100 shadow-sm">
         <div className="overflow-x-auto">
           <table className="min-w-full w-full border-collapse text-sm">
-            <thead className="bg-secondary/20 text-secondary">
+            <thead className="border-b border-gray-200 bg-secondary/5 text-secondary">
               <tr>
                 <th className="px-4 py-3 text-start">S.No.</th>
                 <th className="px-4 py-3 text-start">Name</th>
@@ -176,7 +189,7 @@ export default function CategorySection() {
                 </tr>
               ) : shown.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="pt-6 text-center text-gray-500">
+                  <td colSpan={4} className="py-10 text-center text-[13px] text-gray-400">
                     No categories yet. Add one above.
                   </td>
                 </tr>
@@ -184,7 +197,7 @@ export default function CategorySection() {
                 shown.map((c, i) => (
                   <tr
                     key={c.id}
-                    className={`border-b border-secondary/20 hover:bg-gray-300/20 ${
+                    className={`transition-colors hover:bg-secondary/5 ${
                       editingId === c.id ? "bg-primary/10" : ""
                     }`}
                   >
@@ -192,7 +205,7 @@ export default function CategorySection() {
                     <td className="px-4 py-3 font-medium">{c.name}</td>
                     <td className="px-4 py-3">
                       {c.businessType ? (
-                        <span className="text-xs font-semibold px-2 py-1 rounded bg-secondary/10">
+                        <span className="inline-flex rounded-full border border-secondary/20 bg-secondary/5 px-2 py-0.5 text-[10px] font-bold text-secondary">
                           {TYPE_LABEL[c.businessType] ?? c.businessType}
                         </span>
                       ) : (
@@ -202,14 +215,14 @@ export default function CategorySection() {
                     <td className="px-4 py-3">
                       <div className="flex gap-3 items-center">
                         <button
-                          className="text-xs underline text-secondary hover:text-primary cursor-pointer"
+                          className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-[12px] font-medium text-gray-700 transition-all hover:border-secondary hover:text-secondary cursor-pointer"
                           onClick={() => startEdit(c)}
                         >
                           Edit
                         </button>
                         <DeleteBtn
                           deleteText="Delete"
-                          className="text-xs"
+                          className={btnDanger}
                           confirmTitle={`Delete "${c.name}"?`}
                           onConfirm={() => handleDelete(c)}
                         />

@@ -14,6 +14,8 @@ import { apiErrorMessage } from "@/api/config";
 import DeleteBtn from "@/app/components/crudOperationBtns/deleteBtn";
 import LoadingSvg from "@/app/components/loader/loadingSvg";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { btnDanger, KpiCard, KpiRow, tabBtn as tabCls, tabsWrap } from "@/app/components/ui/panel";
+import { FaBoxOpen, FaEyeSlash, FaLayerGroup, FaUserCog } from "react-icons/fa";
 import toast from "react-hot-toast";
 
 type Vehicle = "BIKE" | "SCOOTER" | "CAR";
@@ -223,9 +225,7 @@ export default function PartsSection() {
     <button
       key={key}
       onClick={() => setTab(key)}
-      className={`px-4 py-2 rounded-lg text-sm cursor-pointer ${
-        tab === key ? "bg-secondary text-white" : "bg-white text-secondary hover:bg-secondary/10"
-      }`}
+      className={tabCls(tab === key)}
     >
       {label}
     </button>
@@ -233,7 +233,15 @@ export default function PartsSection() {
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap gap-2">
+      <KpiRow>
+        <KpiCard icon={<FaBoxOpen size={15} />} label="Catalogue items" value={active.length} hint="garages pick from these" />
+        <KpiCard icon={<FaUserCog size={15} />} label="Garage items" value={custom.length} hint="added by garages, to review"
+          tone={custom.length ? "bg-amber-50 text-amber-700" : "bg-gray-100 text-gray-400"} />
+        <KpiCard icon={<FaEyeSlash size={15} />} label="Hidden" value={hidden.length} tone="bg-gray-100 text-gray-500" />
+        <KpiCard icon={<FaLayerGroup size={15} />} label="Categories" value={categories.length} tone="bg-green-50 text-green-700" />
+      </KpiRow>
+
+      <div className={tabsWrap}>
         {tabBtn("review", `Garage items${custom.length ? ` (${custom.length})` : ""}`)}
         {tabBtn("catalogue", `Catalogue (${active.length})`)}
         {tabBtn("categories", `Categories (${categories.length})`)}
@@ -245,14 +253,14 @@ export default function PartsSection() {
 
       {tab === "catalogue" && (
         <>
-          <div className="mb-3 flex flex-wrap gap-3 items-center">
+          <div className="mb-5 flex flex-wrap gap-3 items-center rounded-xl border border-gray-200 bg-gray-50 p-4">
             <input
-              className="form-control py-1! max-w-56"
+              className="form-control max-w-56"
               placeholder="Search name or other name"
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
-            <select className="form-control py-1! max-w-52" value={catFilter} onChange={(e) => setCatFilter(e.target.value)}>
+            <select className="form-control max-w-52" value={catFilter} onChange={(e) => setCatFilter(e.target.value)}>
               <option value="">All categories</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -261,7 +269,7 @@ export default function PartsSection() {
               ))}
             </select>
             <select
-              className="form-control py-1! max-w-36"
+              className="form-control max-w-36"
               value={vehicleFilter}
               onChange={(e) => setVehicleFilter(e.target.value)}
             >
@@ -276,16 +284,18 @@ export default function PartsSection() {
               <input type="checkbox" checked={showHidden} onChange={(e) => setShowHidden(e.target.checked)} />
               Hidden ({hidden.length})
             </label>
-            <span className="text-sm text-gray-500 ml-auto">{shownCatalogue.length} shown</span>
-            <button className="btn btn-primary py-1.5!" onClick={openNew}>
+            <span className="text-[13px] text-gray-500 ml-auto">
+              Showing <span className="font-bold text-secondary">{shownCatalogue.length}</span>
+            </span>
+            <button className="btn btn-primary" onClick={openNew}>
               + Add item
             </button>
           </div>
 
-          <div className="rounded-xl bg-white px-3 lg:px-6 py-6 shadow">
+          <div className="rounded-xl bg-white px-3 lg:px-6 py-6 border border-gray-100 shadow-sm">
             <div className="overflow-x-auto">
               <table className="min-w-full w-full border-collapse text-sm">
-                <thead className="bg-secondary/20 text-secondary">
+                <thead className="border-b border-gray-200 bg-secondary/5 text-secondary">
                   <tr>
                     <th className="px-3 py-3 text-start">Item</th>
                     <th className="px-3 py-3 text-start">Category</th>
@@ -298,17 +308,17 @@ export default function PartsSection() {
                 <tbody className="text-gray-700">
                   {shownCatalogue.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="pt-6 text-center text-gray-500">
+                      <td colSpan={6} className="py-10 text-center text-[13px] text-gray-400">
                         Nothing found.
                       </td>
                     </tr>
                   ) : (
                     shownCatalogue.map((p) => (
-                      <tr key={p.id} className="border-b border-secondary/20 hover:bg-gray-300/20 align-top">
+                      <tr key={p.id} className="transition-colors hover:bg-secondary/5 align-top">
                         <td className="px-3 py-2">
                           <div className="font-medium">{p.name}</div>
                           {p.kind === "SERVICE" && (
-                            <span className="text-xs px-2 py-0.5 rounded bg-blue-100 text-blue-800">Service</span>
+                            <span className="inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold bg-blue-100 text-blue-800">Service</span>
                           )}
                           {p.createdByBusinessName && (
                             <div className="text-xs text-gray-400">from {p.createdByBusinessName}</div>
@@ -321,13 +331,13 @@ export default function PartsSection() {
                         <td className="px-3 py-2">
                           <div className="flex gap-3">
                             <button
-                              className="text-xs underline text-secondary hover:text-primary cursor-pointer"
+                              className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-[12px] font-medium text-gray-700 transition-all hover:border-secondary hover:text-secondary cursor-pointer"
                               onClick={() => openEdit(p, "edit")}
                             >
                               Edit
                             </button>
                             <button
-                              className="text-xs underline text-secondary hover:text-primary cursor-pointer"
+                              className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-[12px] font-medium text-gray-700 transition-all hover:border-secondary hover:text-secondary cursor-pointer"
                               onClick={() => setStatus(p, p.status === "HIDDEN" ? "ACTIVE" : "HIDDEN")}
                             >
                               {p.status === "HIDDEN" ? "Show" : "Hide"}
@@ -347,7 +357,7 @@ export default function PartsSection() {
       {tab === "categories" && <CategoriesTab categories={categories} active={active} onChanged={load} />}
 
       {draft && (
-        <div className="fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[1000] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-xl shadow-lg w-full max-w-lg p-5 max-h-[90vh] overflow-y-auto">
             <h3 className="h6 mb-3">
               {draft.mode === "new" ? "New catalogue item" : draft.mode === "approve" ? "Add to catalogue" : "Edit item"}
@@ -466,14 +476,14 @@ function ReviewTab({
   onDelete: (p: Part) => void;
 }) {
   return (
-    <div className="rounded-xl bg-white px-3 lg:px-6 py-6 shadow">
+    <div className="rounded-xl bg-white px-3 lg:px-6 py-6 border border-gray-100 shadow-sm">
       <p className="text-sm text-gray-500 mb-3">
         Items garages typed while billing because they were not in the catalogue. Only that garage sees them until
         you add them to the catalogue or merge them into an existing item. Most typed first.
       </p>
       <div className="overflow-x-auto">
         <table className="min-w-full w-full border-collapse text-sm">
-          <thead className="bg-secondary/20 text-secondary">
+          <thead className="border-b border-gray-200 bg-secondary/5 text-secondary">
             <tr>
               <th className="px-3 py-3 text-start">Item</th>
               <th className="px-3 py-3 text-start">Garage</th>
@@ -486,13 +496,13 @@ function ReviewTab({
           <tbody className="text-gray-700">
             {custom.length === 0 ? (
               <tr>
-                <td colSpan={6} className="pt-6 text-center text-gray-500">
+                <td colSpan={6} className="py-10 text-center text-[13px] text-gray-400">
                   Nothing to review.
                 </td>
               </tr>
             ) : (
               custom.map((p) => (
-                <tr key={p.id} className="border-b border-secondary/20 hover:bg-gray-300/20 align-top">
+                <tr key={p.id} className="transition-colors hover:bg-secondary/5 align-top">
                   <td className="px-3 py-2">
                     <div className="font-medium">{p.name}</div>
                     {p.categoryName && <div className="text-xs text-gray-400">{p.categoryName}</div>}
@@ -500,7 +510,7 @@ function ReviewTab({
                   <td className="px-3 py-2">{p.createdByBusinessName ?? `#${p.createdByBusinessId}`}</td>
                   <td className="px-3 py-2">
                     {(p.sameNameCount ?? 1) > 1 ? (
-                      <span className="text-xs px-2 py-0.5 rounded bg-yellow-100 text-yellow-800">
+                      <span className="inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold bg-yellow-100 text-yellow-800">
                         {p.sameNameCount} garages
                       </span>
                     ) : (
@@ -516,20 +526,20 @@ function ReviewTab({
                   <td className="px-3 py-2">
                     <div className="flex gap-3 items-center">
                       <button
-                        className="text-xs underline text-secondary hover:text-primary cursor-pointer"
+                        className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-[12px] font-medium text-gray-700 transition-all hover:border-secondary hover:text-secondary cursor-pointer"
                         onClick={() => onApprove(p)}
                       >
                         Add to catalogue
                       </button>
                       <button
-                        className="text-xs underline text-secondary hover:text-primary cursor-pointer"
+                        className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-[12px] font-medium text-gray-700 transition-all hover:border-secondary hover:text-secondary cursor-pointer"
                         onClick={() => onMerge(p)}
                       >
                         Merge into…
                       </button>
                       <DeleteBtn
                         deleteText="Delete"
-                        className="text-xs"
+                        className={btnDanger}
                         confirmTitle={`Delete "${p.name}"? The garage will no longer see it.`}
                         onConfirm={() => onDelete(p)}
                       />
@@ -563,7 +573,7 @@ function MergeDialog({
     .filter((p) => !term || [p.name, ...p.aliases].some((n) => n.toLowerCase().includes(term)))
     .slice(0, 50);
   return (
-    <div className="fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[1000] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-white rounded-xl shadow-lg w-full max-w-lg p-5">
         <h3 className="h6 mb-1">Merge &quot;{source.name}&quot; into…</h3>
         <p className="text-xs text-gray-500 mb-3">
@@ -644,7 +654,7 @@ function CategoriesTab({
   };
 
   return (
-    <div className="rounded-xl bg-white px-3 lg:px-6 py-6 shadow max-w-2xl">
+    <div className="rounded-xl bg-white px-3 lg:px-6 py-6 border border-gray-100 shadow-sm max-w-2xl">
       <form onSubmit={add} className="flex gap-2 mb-4">
         <input
           className="form-control py-1.5!"
@@ -658,7 +668,7 @@ function CategoriesTab({
         </button>
       </form>
       <table className="min-w-full w-full border-collapse text-sm">
-        <thead className="bg-secondary/20 text-secondary">
+        <thead className="border-b border-gray-200 bg-secondary/5 text-secondary">
           <tr>
             <th className="px-3 py-2 text-start">Order</th>
             <th className="px-3 py-2 text-start">Category</th>
@@ -697,13 +707,13 @@ function CategoriesTab({
                 </td>
               </tr>
             ) : (
-              <tr key={c.id} className="border-b border-secondary/20 hover:bg-gray-300/20">
+              <tr key={c.id} className="transition-colors hover:bg-secondary/5">
                 <td className="px-3 py-2 text-gray-500">{c.sortOrder}</td>
                 <td className="px-3 py-2">{c.name}</td>
                 <td className="px-3 py-2">{counts.get(c.id) ?? 0}</td>
                 <td className="px-3 py-2">
                   <button
-                    className="text-xs underline text-secondary hover:text-primary cursor-pointer"
+                    className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-[12px] font-medium text-gray-700 transition-all hover:border-secondary hover:text-secondary cursor-pointer"
                     onClick={() => setEditing({ id: c.id, name: c.name, sortOrder: String(c.sortOrder) })}
                   >
                     Edit

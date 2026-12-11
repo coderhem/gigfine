@@ -149,11 +149,11 @@ export default function NotificationManager({ api, showCreator, className = "" }
       <form
         ref={formRef}
         onSubmit={handleSubmit}
-        className="lg:col-span-2 lg:sticky lg:top-28 bg-white p-4 md:p-5 rounded-xl shadow flex flex-col gap-4 scroll-mt-28"
+        className="lg:col-span-2 lg:sticky lg:top-28 bg-white p-4 md:p-5 rounded-xl border border-gray-100 shadow-sm flex flex-col gap-4 scroll-mt-28"
       >
         <div>
           <h3 className="h5 mb-1">{editingId ? "Edit notification" : "New notification"}</h3>
-          <p className="text-sm text-gray-500 mb-0">
+          <p className="mb-0 text-[11px] text-gray-400">
             Shows in the notification bell of everyone in the chosen group.
           </p>
         </div>
@@ -230,7 +230,7 @@ export default function NotificationManager({ api, showCreator, className = "" }
 
       {/* List */}
       <div className="lg:col-span-3 flex flex-col gap-3">
-        <div className="bg-white p-3 rounded-xl shadow grid sm:grid-cols-2 md:grid-cols-3 gap-2 text-sm">
+        <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 grid sm:grid-cols-2 md:grid-cols-3 gap-3 text-sm">
           <input
             type="text"
             placeholder="Search title or message..."
@@ -299,7 +299,7 @@ export default function NotificationManager({ api, showCreator, className = "" }
             <LoadingSvg />
           </div>
         ) : notifications.length === 0 ? (
-          <div className="bg-white rounded-xl shadow p-6 text-center text-gray-500">
+          <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-8 text-center text-[13px] text-gray-400">
             {hasFilters ? "No notifications match these filters." : "No notifications yet."}
           </div>
         ) : (
@@ -313,7 +313,7 @@ export default function NotificationManager({ api, showCreator, className = "" }
               <div className="flex gap-3 items-start justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap gap-2 items-center mb-1">
-                    <h4 className="font-semibold text-secondary mb-0 break-words">{n.title}</h4>
+                    <h4 className="mb-0 break-words text-[14px] font-bold text-[#0A3D6E]">{n.title}</h4>
                     <span
                       className={`text-xs font-semibold px-2 py-0.5 rounded ${
                         AUDIENCE_BADGE[n.audience] ?? "bg-secondary/10"
@@ -322,7 +322,7 @@ export default function NotificationManager({ api, showCreator, className = "" }
                       {AUDIENCES[n.audience] ?? n.audience}
                     </span>
                     {n.expired && (
-                      <span className="text-xs font-semibold px-2 py-0.5 rounded bg-gray-200 text-gray-600">
+                      <span className="inline-flex rounded-full border border-gray-200 bg-gray-100 px-2 py-0.5 text-[10px] font-bold text-gray-500">
                         Expired
                       </span>
                     )}

@@ -20,6 +20,7 @@ import RentalPosts from "./rentalPosts";
 import VisitRequests from "./visitRequests";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
+import { tabBtn as tabCls, tabsWrap } from "@/app/components/ui/panel";
 import toast from "react-hot-toast";
 
 const LocationMap = dynamic(() => import("@/app/rent/_components/locationMap"), { ssr: false });
@@ -171,20 +172,20 @@ export default function RentalReview() {
 
   const tabBtn = (t: Tab, label: string) => (
     <button onClick={() => setTab(t)}
-      className={`px-4 py-2 rounded-lg cursor-pointer ${tab === t ? "bg-secondary text-white" : "bg-gray-200 text-secondary"}`}>
+      className={tabCls(tab === t)}>
       {label}
     </button>
   );
 
   return (
     <>
-      <p className="text-sm text-gray-500 mb-6">
+      <p className="mb-5 flex items-start gap-2 rounded-xl border border-secondary/15 bg-secondary/5 px-4 py-3 text-[13px] text-[#0A3D6E]">
         Approve the landlord or agent first (citizenship check), then each of their houses — for an agent&apos;s house,
         call the owner listed on it. Rooms can be posted only under approved houses.
       </p>
 
-      <div className="flex flex-wrap gap-2 items-center justify-between mb-4">
-        <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-3 items-center justify-between mb-5">
+        <div className={`${tabsWrap} mb-0`}>
           {tabBtn("landlords", "Landlords")}
           {tabBtn("agents", "Agents")}
           {tabBtn("houses", "Houses")}
@@ -192,7 +193,7 @@ export default function RentalReview() {
           {tabBtn("visits", "Visit requests")}
         </div>
         {(isListerTab(tab) || tab === "houses") && (
-          <select className="form-control py-2! h-11! w-auto!" value={status} onChange={(e) => setStatus(e.target.value)}>
+          <select className="form-control w-auto!" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">All</option>
             {Object.entries(STATUSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
@@ -206,7 +207,7 @@ export default function RentalReview() {
       ) : loading ? (
         <div className="flex justify-center py-8"><LoadingSvg /></div>
       ) : items.length === 0 ? (
-        <div className="bg-white rounded-xl shadow p-8 text-center text-gray-500">Nothing here.</div>
+        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-8 text-center text-[13px] text-gray-400">Nothing here.</div>
       ) : isListerTab(tab) ? (
         <div className="flex flex-col gap-3">
           {items.map((l) => (
@@ -214,7 +215,7 @@ export default function RentalReview() {
               className={`${cardClass} grid md:grid-cols-[1fr_180px] gap-4`}>
               <div className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-semibold text-secondary mb-0">{l.name}</h3>
+                  <h3 className="mb-0 text-[14px] font-bold text-[#0A3D6E]">{l.name}</h3>
                   <StatusBadge status={l.status} />
                   <span className="text-xs text-gray-400">User #{l.userId} · applied {formatDate(l.createdAt)}</span>
                 </div>
@@ -261,7 +262,7 @@ export default function RentalReview() {
               className={`${cardClass} grid lg:grid-cols-2 gap-4`}>
               <div className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-semibold text-secondary mb-0">{h.name}</h3>
+                  <h3 className="mb-0 text-[14px] font-bold text-[#0A3D6E]">{h.name}</h3>
                   <StatusBadge status={h.status} />
                 </div>
                 <p className="text-sm mb-0">
@@ -289,7 +290,7 @@ export default function RentalReview() {
                 {h.amenities?.length > 0 && (
                   <div className="flex flex-wrap gap-1">
                     {h.amenities.map((a: string) => (
-                      <span key={a} className="text-xs px-2 py-0.5 rounded bg-secondary/10">{AMENITIES[a] ?? a}</span>
+                      <span key={a} className="inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold bg-secondary/10">{AMENITIES[a] ?? a}</span>
                     ))}
                   </div>
                 )}

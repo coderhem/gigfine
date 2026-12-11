@@ -158,12 +158,26 @@ Mark a step done with the date. Each step: restyle, `npx eslint <files>`, `npx t
 2. [ ] Business panel shell: header as in §3, sidebar on desktop / tabs on mobile, the grey page with white frame, logged-in footer.
 3. [ ] Business: orders list, order detail, bills (`billUi.tsx`), statement.
 4. [ ] Business: reports (`/business`, `/business/reports/*`) and notifications.
-5. [ ] Admin shell (`admin/dashboard/page.tsx`): sidebar look, header, tables.
-6. [ ] Admin sections, one or two per change: businesses, service orders, parts, passengers, garage help, role management, then the rest.
+5. [x] (2026-12-11) Admin shell (`admin/dashboard/page.tsx`): sidebar look, header, tables.
+6. [x] (2026-12-11) Admin sections, all at once on the owner's request: businesses, service orders, parts, passengers, garage help, role management, then the rest.
 7. [ ] Logged-in client pages (`/client/*`, `/home`).
 
 How to restyle a screen: wrap it in `<div className="panel animate-fadeIn">` and build it from `components/ui/panel.tsx`. Inside the admin dashboard the top bar already shows the section title, so a section does not add its own `PageTitle`.
 
 Demo (2026-12-11): **admin → Collabs** (`admin/components/collabSection.tsx`) is done as the first screen: KPI row, "New collab" card, filter bar, table card. Same behaviour as before. Step 6 continues from there.
 
-Status (2026-12-11): step 1 done, Collabs demo done. The business header got tabs and a slim logged-in footer the same day (before this reference); step 2 brings them in line with it.
+Old markup inside `.panel` gets the look from **panel defaults** in `globals.css` (`@layer components`, so utilities still win): `.btn` 13 px / rounded-lg, `.form-control` 38 px / 13 px / grey border / blue focus ring, `label.flex-col` as an 11 px uppercase label over its field, `.h5` / `.h6` 14 px bold, `thead th` 11 px uppercase blue, `tbody td` thin grey line. Tabs use `tabsWrap` + `tabBtn(active)` (segmented pill), delete buttons `btnDanger`.
+
+Admin pass (2026-12-11): the whole dashboard is wrapped in `.panel`.
+- Sidebar items are compact. The active item is white with blue text, and the badge is coral.
+- The top bar has an icon chip before the title, and the section fades in when you switch.
+- Every section was restyled:
+  - tables: tinted head, hover rows, quiet empty rows
+  - cards: white with a thin border
+  - filter bars: grey; create forms stay white cards
+  - pill badges and outline action buttons
+  - info callouts in blue tint, blurred modal backdrops
+- KPI rows: Businesses, Categories, Collabs, Parts, Service orders, User reports. Garage help keeps its status cards (restyled).
+- Segmented tabs: Parts, Garage help, Rentals, Role management.
+
+Status (2026-12-11): steps 1, 5 and 6 done. Next: steps 2–4 (business panel), then 7. The business header got tabs and a slim logged-in footer the same day (before this reference); step 2 brings them in line with it.

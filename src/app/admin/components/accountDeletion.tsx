@@ -104,14 +104,14 @@ export default function AccountDeletion() {
 
   return (
     <>
-      <p className="text-sm text-gray-600 mb-4">
+      <p className="mb-5 rounded-xl border border-secondary/15 bg-secondary/5 px-4 py-3 text-[13px] text-[#0A3D6E]">
         From the public page <b>gigfine.com/delete-account</b>. Call the number to confirm it is the owner, then
         delete the account. Promise on the page: done within 7 days.
       </p>
 
-      <div className="flex flex-wrap gap-2 mb-4 items-center">
+      <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
         <select
-          className="form-control py-2! w-auto!"
+          className="form-control w-auto!"
           value={status}
           onChange={(e) => {
             setLoading(true);
@@ -130,7 +130,7 @@ export default function AccountDeletion() {
         </button>
       </div>
 
-      <div className="relative rounded-xl bg-white px-3 lg:px-6 pt-6 pb-6 shadow">
+      <div className="relative rounded-xl bg-white px-3 lg:px-6 pt-6 pb-6 border border-gray-100 shadow-sm">
         <div className="overflow-x-auto">
           {loading ? (
             <div className="flex justify-center py-6">
@@ -138,7 +138,7 @@ export default function AccountDeletion() {
             </div>
           ) : (
             <table className="min-w-full w-full border-collapse text-sm">
-              <thead className="bg-secondary/20 text-secondary">
+              <thead className="border-b border-gray-200 bg-secondary/5 text-secondary">
                 <tr>
                   <th className="px-3 py-3 text-start">Asked</th>
                   <th className="px-3 py-3 text-start">From the form</th>
@@ -151,7 +151,7 @@ export default function AccountDeletion() {
               <tbody className="text-gray-700">
                 {rows.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="pt-6 text-center text-gray-500">
+                    <td colSpan={6} className="py-10 text-center text-[13px] text-gray-400">
                       No deletion requests here.
                     </td>
                   </tr>

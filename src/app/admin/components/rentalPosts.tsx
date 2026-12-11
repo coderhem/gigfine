@@ -69,28 +69,28 @@ export default function RentalPosts({ onOpenHouse }: { onOpenHouse: (userId: num
 
   return (
     <>
-      <div className="flex flex-wrap gap-2 items-center mb-4">
-        <select className="form-control py-2! h-11! w-auto!" value={status} onChange={(e) => setStatus(e.target.value)}>
+      <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
+        <select className="form-control w-auto!" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">All statuses</option>
           {Object.entries(STATUSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
-        <select className="form-control py-2! h-11! w-auto!" value={sort} onChange={(e) => setSort(e.target.value)}>
+        <select className="form-control w-auto!" value={sort} onChange={(e) => setSort(e.target.value)}>
           {Object.entries(SORTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
-        {!loading && <span className="text-sm text-gray-500">{posts.length} post(s)</span>}
+        {!loading && <span className="ml-auto text-[13px] text-gray-500">{posts.length} post(s)</span>}
       </div>
 
       {loading ? (
         <div className="flex justify-center py-8"><LoadingSvg /></div>
       ) : posts.length === 0 ? (
-        <div className="bg-white rounded-xl shadow p-8 text-center text-gray-500">Nothing here.</div>
+        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-8 text-center text-[13px] text-gray-400">Nothing here.</div>
       ) : (
         <div className="flex flex-col gap-3">
           {posts.map((p) => (
-            <div key={p.id} className="bg-white rounded-xl shadow p-4 grid md:grid-cols-[1fr_220px] gap-4">
+            <div key={p.id} className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 grid md:grid-cols-[1fr_220px] gap-4">
               <div className="flex flex-col gap-2 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-semibold text-secondary mb-0">{p.title}</h3>
+                  <h3 className="mb-0 text-[14px] font-bold text-[#0A3D6E]">{p.title}</h3>
                   <StatusBadge status={p.status} kind="post" />
                   <span className="text-xs text-gray-400">#{p.id} · posted {formatDate(p.createdAt)}</span>
                 </div>
