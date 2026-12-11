@@ -17,6 +17,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import toast from "react-hot-toast";
 import { FaCheckCircle, FaFileUpload, FaPaste, FaTimes, FaUserPlus } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
+import { cacheBusiness, cachedBusiness, markProfileFresh, profileFresh } from "@/app/business/_components/businessSession";
 
 export type Counts = {
   total: number;
@@ -113,7 +114,8 @@ export function useOrderBusiness() {
   const { user } = useSelector((state: Auth) => state.auth);
   const router = useRouter();
   const dispatch = useDispatch();
-  const [business, setBusiness] = useState<Business | null | undefined>(undefined);
+  // Loaded once per page load (businessSession.ts): no spinner on every menu click
+  const [business, setBusiness] = useState<Business | null | undefined>(() => cachedBusiness<Business>(user));
 
   useEffect(() => {
     if (!user || !localStorage.getItem("token")) {
@@ -121,15 +123,23 @@ export function useOrderBusiness() {
       router.replace("/business/login");
       return;
     }
-    getMyProfile()
-      .then((profile) => {
-        dispatch(setUser(profile));
-        if (!isBusiness(profile)) {
-          router.replace("/business/apply");
-          return;
-        }
-        return getMyBusiness(profile.userId).then((b) => setBusiness(b ?? null));
-      })
+    if (cachedBusiness(user) !== undefined) return;
+    const loadBusiness = (userId: number) =>
+      getMyBusiness(userId).then((b) => {
+        cacheBusiness(userId, b);
+        setBusiness(b ?? null);
+      });
+    (profileFresh(user)
+      ? loadBusiness(user.userId)
+      : getMyProfile().then((profile) => {
+          dispatch(setUser(profile));
+          markProfileFresh(profile);
+          if (!isBusiness(profile)) {
+            router.replace("/business/apply");
+            return;
+          }
+          return loadBusiness(profile.userId);
+        }))
       .catch((err) => {
         toast.error(apiErrorMessage(err, "Failed to load your business"));
         setBusiness(null);

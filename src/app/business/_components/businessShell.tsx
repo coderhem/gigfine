@@ -9,6 +9,7 @@ import type { IconType } from "react-icons";
 import { logout } from "@/redux/auth/authSlice";
 import { isBusiness } from "@/api/business";
 import { initials } from "@/app/business/orders/_components/orderUi";
+import { clearBusinessSession } from "./businessSession";
 
 // Business panel after login (business.gigfine.com): a sidebar with the menu and logout, like the
 // admin panel (see reference.md). The public header / footer are hidden while it shows.
@@ -93,6 +94,7 @@ export default function BusinessShell({ children }: { children: React.ReactNode 
     saveSidebar(showing ? "collapsed" : "expanded");
   };
   const handleLogout = () => {
+    clearBusinessSession();
     dispatch(logout());
     router.push("/business/login");
   };

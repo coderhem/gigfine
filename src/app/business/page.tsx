@@ -13,6 +13,7 @@ import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import LoadingSvg from "../components/loader/loadingSvg";
 import { formatDate, MODE_LABEL, STATUS_BADGE, STATUS_LABEL } from "./_components/reportMeta";
+import { markProfileFresh, profileFresh } from "@/app/business/_components/businessSession";
 
 // Business panel: the reports an admin forwarded to this business.
 // One short row per report; clicking it opens /business/reports/{id} with everything.
@@ -21,7 +22,7 @@ const BusinessPanel = () => {
   const router = useRouter();
   const dispatch = useDispatch();
 
-  const [checking, setChecking] = useState(true);
+  const [checking, setChecking] = useState(() => !profileFresh(user));
   const [reports, setReports] = useState<any[]>([]);
   const [statusFilter, setStatusFilter] = useState("");
   const [loading, setLoading] = useState(true);
@@ -33,8 +34,13 @@ const BusinessPanel = () => {
       router.replace("/business/login");
       return;
     }
+    // Already refreshed on another panel page (no spinner on every menu click)
+    if (profileFresh(user)) return;
     getMyProfile()
-      .then((profile) => dispatch(setUser(profile)))
+      .then((profile) => {
+        dispatch(setUser(profile));
+        markProfileFresh(profile);
+      })
       .catch(() => {})
       .finally(() => setChecking(false));
   }, []);

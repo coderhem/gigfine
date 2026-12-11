@@ -15,6 +15,7 @@ import { logout, setUser } from "@/redux/auth/authSlice";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { markProfileFresh, profileFresh } from "@/app/business/_components/businessSession";
 
 const NOTIFICATION_API: NotificationApi = {
   list: getManagedNotifications,
@@ -28,7 +29,7 @@ const BusinessNotifications = () => {
   const { user } = useSelector((state: any) => state.auth);
   const router = useRouter();
   const dispatch = useDispatch();
-  const [checking, setChecking] = useState(true);
+  const [checking, setChecking] = useState(() => !profileFresh(user));
 
   useEffect(() => {
     if (!user || !localStorage.getItem("token")) {
@@ -36,8 +37,13 @@ const BusinessNotifications = () => {
       router.replace("/business/login");
       return;
     }
+    // Already refreshed on another panel page (no spinner on every menu click)
+    if (profileFresh(user)) return;
     getMyProfile()
-      .then((profile) => dispatch(setUser(profile)))
+      .then((profile) => {
+        dispatch(setUser(profile));
+        markProfileFresh(profile);
+      })
       .catch(() => {})
       .finally(() => setChecking(false));
   }, []);
