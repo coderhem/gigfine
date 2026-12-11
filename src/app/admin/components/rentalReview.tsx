@@ -310,7 +310,7 @@ export default function RentalReview() {
                 </div>
               </div>
               <div className="flex flex-col gap-3" onClick={stop}>
-                <MediaGallery media={h.media ?? []} fetchUrl={getRentalMediaUrlAdmin} emptyText="No photos uploaded." />
+                <MediaGallery media={h.media ?? []} emptyText="No photos uploaded." />
                 {/* One Leaflet map per card is heavy — mount it only when scrolled near */}
                 <LazyMount className="h-48 rounded-lg bg-secondary/10">
                   <LocationMap latitude={h.latitude} longitude={h.longitude} className="h-48" />

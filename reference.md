@@ -155,7 +155,7 @@ Put them in `grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5`.
 Mark a step done with the date. Each step: restyle, `npx eslint <files>`, `npx tsc --noEmit`, `npx next build`, then a line in User-Service KNOWLEDGE_GRAPH §8.
 
 1. [x] (2026-12-11) Base: Plus Jakarta Sans for the panels (§2), global CSS from §3 (scrollbar, focus ring, fadeIn) and `src/app/components/ui/` with `PageTitle`, `Card`, `KpiCard`, `FilterBar`, `StatusBadge`, `Modal`, `inputCls`, and `btn` class strings. Built as: `--font-jakarta` in `layout.tsx`; `.panel` (font, headings not capitalised / not Outfit, focus ring) and `.animate-fadeIn` in `globals.css`; `src/app/components/ui/panel.tsx` (`inputCls`, `labelCls`, `btnMain`, `btnOutline`, `thCls`, `tdCls`, `IconChip`, `PageTitle`, `Card`, `KpiCard`, `KpiRow`, `FilterBar`, `Field`, `StatusBadge`, `Avatar`, `DataTable`). A modal piece is still to come.
-2. [ ] Business panel shell: header as in §3, sidebar on desktop / tabs on mobile, the grey page with white frame, logged-in footer.
+2. [x] (2026-12-11) Business panel shell: `business/_components/businessShell.tsx`. For a logged-in approved business on /business/* (not login / register / apply): the admin-style white sidebar (brand, Reports / Service orders / Bills statement / Notifications, user + Logout + Help / Privacy / Terms at the bottom), collapsible like admin (`businessSidebar` in localStorage), fixed top bar with the page title, grey page, `.panel` on the whole panel. Public header and footer hidden there; `main:has(> .business-shell)` drops the header gap; page bottom bars use `left-[var(--shell-left,0px)]`. Logged out / not approved: the old business header.
 3. [ ] Business: orders list, order detail, bills (`billUi.tsx`), statement.
 4. [ ] Business: reports (`/business`, `/business/reports/*`) and notifications.
 5. [x] (2026-12-11) Admin shell (`admin/dashboard/page.tsx`): sidebar look, header, tables.
@@ -169,6 +169,8 @@ Demo (2026-12-11): **admin → Collabs** (`admin/components/collabSection.tsx`) 
 Old markup inside `.panel` gets the look from **panel defaults** in `globals.css` (`@layer components`, so utilities still win): `.btn` 13 px / rounded-lg, `.form-control` 38 px / 13 px / grey border / blue focus ring, `label.flex-col` as an 11 px uppercase label over its field, `.h5` / `.h6` 14 px bold, `thead th` 11 px uppercase blue, `tbody td` thin grey line. Tabs use `tabsWrap` + `tabBtn(active)` (segmented pill), delete buttons `btnDanger`.
 
 Admin pass (2026-12-11): the whole dashboard is wrapped in `.panel`.
+
+Inputs / dropdowns (2026-12-11): `.panel .form-control` is unlayered in globals.css (form.css's `.form-control` is unlayered and won before, so dropdowns were 56px). Now 38px, 13px, rounded-lg like the reference. Filter bars: a grid (`grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 items-end`) with equal fields, as on admin → User Reports.
 
 Sidebar (2026-12-11): white sidebar like the reference: accent bar + "GIGFINE / Admin panel" brand, grey-700 items with icons, active item filled `bg-secondary` with white text, hover grey-100. GIGFINE blue, not Tufan orange.
 - Sidebar items are compact. The active item is white with blue text, and the badge is coral.

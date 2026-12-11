@@ -1,6 +1,6 @@
 "use client";
 
-import { getAllPostsAdmin, getRentalMediaUrlAdmin, updatePostStatusAdmin } from "@/api/admin";
+import { getAllPostsAdmin, updatePostStatusAdmin } from "@/api/admin";
 import { apiErrorMessage } from "@/api/config";
 import { BILL_LABEL, FLAT_TYPE_LABEL, POST_STATUS_LABEL, PROPERTY_TYPE_LABEL } from "@/api/rental";
 import LoadingSvg from "@/app/components/loader/loadingSvg";
@@ -123,7 +123,7 @@ export default function RentalPosts({ onOpenHouse }: { onOpenHouse: (userId: num
                   </button>
                 </div>
               </div>
-              <MediaGallery media={p.media ?? []} fetchUrl={getRentalMediaUrlAdmin} emptyText="No photos." />
+              <MediaGallery media={p.media ?? []} emptyText="No photos." />
             </div>
           ))}
         </div>

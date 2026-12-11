@@ -1,5 +1,7 @@
 import api from "./axios.js";
 import { API_BASE_URL, authHeader } from "./config.js";
+import { adminApi } from "./admin.js";
+import { freshToken } from "./authSession.js";
 
 // Service orders (User-Service /api/v1/service-orders): a ride-sharing business (Yango…) sends
 // riders to its partner garages for a service (e.g. free servicing). A garage first accepts the
@@ -156,19 +158,12 @@ export const downloadOrder = (id, pdf) =>
 
 export const downloadMyOrders = () => saveFile(`${BASE}/mine/export.csv`, "service-orders.csv", authHeader());
 
-// Admin panel (admin token)
-export const downloadOrderAdmin = (id, pdf) => {
-  const token = localStorage.getItem("adminToken");
+// Admin panel (admin token; adminApi / freshToken refresh it like the other admin calls)
+export const downloadOrderAdmin = async (id, pdf) => {
+  const token = await freshToken("admin");
   return saveFile(`${BASE}/${id}/export.${pdf ? "pdf" : "csv"}`, `service-order-${id}.${pdf ? "pdf" : "csv"}`,
     token ? { Authorization: `Bearer ${token}` } : {});
 };
 
-export const getAllOrdersAdmin = async (status) => {
-  const token = localStorage.getItem("adminToken");
-  return (
-    await api.get(`${BASE}/admin`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-      params: status ? { status } : {},
-    })
-  ).data;
-};
+export const getAllOrdersAdmin = async (status) =>
+  (await adminApi.get(`${BASE}/admin`, { params: status ? { status } : {} })).data;

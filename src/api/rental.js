@@ -1,6 +1,6 @@
 import axios from "axios";
 import api from "./axios.js";
-import { API_BASE_URL, authHeader } from "./config.js";
+import { API_BASE_URL, MEDIA_BASE_URL, authHeader } from "./config.js";
 import { saveAuth } from "./authSession.js";
 
 export const LANDLORD_ROLE = "ROLE_LANDLORD";
@@ -339,8 +339,10 @@ export const cancelVisitRequest = (id) => put(`/api/v1/visit-requests/${id}/canc
 
 // House / room photos and videos are public: a plain URL, so the browser and Next's image
 // optimizer can cache and resize it (the backend marks it cacheable for a year).
+// Photos / thumbnails come from the CDN (media.gigfine.com); videos stay on the API.
+const CDN_IMAGE = /\.(jpe?g|png|webp)$/i;
 export const publicMediaUrl = (fileName) =>
-  `${API_BASE_URL}/api/v1/rentals/media/${encodeURIComponent(fileName)}`;
+  `${CDN_IMAGE.test(fileName) ? MEDIA_BASE_URL : API_BASE_URL}/api/v1/rentals/media/${encodeURIComponent(fileName)}`;
 
 // PAN / citizenship photos need the auth header, so they are fetched as a blob.
 // Returns an object URL — revoke it when done.

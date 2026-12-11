@@ -59,6 +59,54 @@ html {
   animation: panelFadeIn 0.22s ease-out both;
 }
 
+/* Business panel shell (businessShell.tsx) draws its own fixed top bar: drop main's header gap */
+main:has(> .business-shell) {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+/* Panel inputs / dropdowns (like the reference: 38px, 13px, rounded-lg). Outside the layer on
+   purpose: form.css's .form-control (h-12 lg:h-14 p-4 text-base) is unlayered and would win over
+   any layered rule. Utilities with ! (e.g. h-24!) still win. */
+.panel .form-control {
+  height: 38px;
+  padding: 0 0.75rem;
+  font-size: 13px;
+  line-height: 1.25;
+  border-color: var(--color-gray-300);
+  border-radius: 0.5rem;
+  background-color: #fff;
+  color: #0a3d6e;
+  box-shadow: none;
+}
+.panel select.form-control {
+  padding-right: 2rem;
+  cursor: pointer;
+}
+.panel input[type="date"].form-control {
+  min-width: 9.5rem;
+}
+.panel textarea.form-control {
+  height: auto;
+  padding: 0.5rem 0.75rem;
+  resize: vertical;
+  overflow: auto;
+}
+/* Dropdowns / inputs inside a table row: compact */
+.panel td .form-control {
+  height: 32px;
+  padding-left: 0.5rem;
+  font-size: 12px;
+}
+.panel td select.form-control {
+  padding-right: 1.75rem;
+}
+.panel .form-control:focus {
+  border-color: var(--color-secondary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-secondary) 20%, transparent);
+  outline: none;
+}
+
 /* Panel defaults for the old markup (tables, form-control, btn, h6 headings). In the components
    layer, so a utility class on an element still wins. */
 @layer components {
@@ -66,24 +114,6 @@ html {
     font-size: 13px;
     padding: 0.5rem 1rem;
     border-radius: 0.5rem;
-  }
-  .panel .form-control {
-    height: 38px;
-    padding: 0 0.75rem;
-    font-size: 13px;
-    border-color: var(--color-gray-300);
-    border-radius: 0.5rem;
-    background-color: #fff;
-    color: #0a3d6e;
-  }
-  .panel textarea.form-control {
-    height: auto;
-    padding: 0.5rem 0.75rem;
-  }
-  .panel .form-control:focus {
-    border-color: var(--color-secondary);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-secondary) 20%, transparent);
-    outline: none;
   }
   .panel label.flex-col {
     gap: 0.375rem;

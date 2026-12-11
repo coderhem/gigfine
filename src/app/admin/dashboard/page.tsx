@@ -31,7 +31,7 @@ import toast from "react-hot-toast";
 import { HiShieldCheck } from "react-icons/hi2";
 import Pagination from "@/app/components/paginationUI/pagination";
 import AdminFooter from "@/app/components/footer/adminFooter";
-import { KpiCard, KpiRow } from "@/app/components/ui/panel";
+import { btnOutline, KpiCard, KpiRow } from "@/app/components/ui/panel";
 import BusinessSection from "../components/businessSection";
 import CategorySection from "../components/categorySection";
 import CollabSection from "../components/collabSection";
@@ -677,7 +677,7 @@ export default function Dashboard() {
               <KpiCard icon={<FaCheckCircle size={15} />} label="Resolved" tone="bg-green-50 text-green-700"
                 value={reports.filter((r) => r.status === "RESOLVED").length} />
             </KpiRow>
-            <div className="mb-5 flex flex-wrap gap-4 items-end rounded-xl border border-gray-200 bg-gray-50 p-4">
+            <div className="mb-5 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 items-end rounded-xl border border-gray-200 bg-gray-50 p-4">
               <label className="flex flex-col text-sm">
                 Status
                 <select
@@ -742,7 +742,7 @@ export default function Dashboard() {
                 />
               </label>
               <button
-                className="btn py-2"
+                className={`${btnOutline} h-[38px] justify-center`}
                 onClick={() => {
                   setStatusFilter("");
                   setModeFilter("");
@@ -754,7 +754,7 @@ export default function Dashboard() {
                 Clear
               </button>
               {unseenCount > 0 && (
-                <button className="btn btn-primary py-2 ml-auto" onClick={handleAllSeen}>
+                <button className="btn btn-primary h-[38px] col-span-2 md:col-span-3 xl:col-span-6 justify-self-end" onClick={handleAllSeen}>
                   Mark all {unseenCount} new as seen
                 </button>
               )}
@@ -930,7 +930,7 @@ export default function Dashboard() {
                                     </span>
                                     {next.length > 0 && (
                                       <select
-                                        className="border rounded px-1 py-1 text-xs"
+                                        className="form-control w-auto!"
                                         value=""
                                         onChange={(e) =>
                                           handleStatusChange(
@@ -953,7 +953,7 @@ export default function Dashboard() {
                                 </td>
                                 <td className="px-4 py-3">
                                   <select
-                                    className="border rounded px-1 py-1 text-xs max-w-40"
+                                    className="form-control w-auto! max-w-40"
                                     value={report.forwardedBusinessUserId ?? ""}
                                     onChange={(e) =>
                                       handleForward(report.reportId, e.target.value)

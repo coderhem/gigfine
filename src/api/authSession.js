@@ -80,6 +80,17 @@ async function doRefresh(kind) {
   }
 }
 
+// Current access token of a kind, refreshed first when it is about to expire (for fetch / file
+// downloads that do not go through an axios instance with installRefresh)
+export async function freshToken(kind = "user") {
+  const k = KEYS[kind];
+  const token = localStorage.getItem(k.token);
+  if (!token || !localStorage.getItem(k.refresh)) return token;
+  const expiry = tokenExpiry(token);
+  if (expiry && Date.now() > expiry - REFRESH_EARLY_MS) return (await refreshNow(kind)) ?? token;
+  return token;
+}
+
 const bearerOf = (config) => String(config.headers?.Authorization ?? "").replace(/^Bearer /, "");
 
 function setBearer(config, token) {

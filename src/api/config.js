@@ -5,6 +5,13 @@ export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ??
   (process.env.NODE_ENV === "development" ? "" : "https://api.gigfine.com");
 
+// Public photos (rental house / room photos and thumbnails) come through Cloudflare's CDN at
+// media.gigfine.com, without a token. It only answers public image paths; private files (ID
+// documents, profile, garage, chat) and videos stay on the API. Elsewhere it falls back to the API.
+export const MEDIA_BASE_URL =
+  process.env.NEXT_PUBLIC_MEDIA_URL ??
+  (API_BASE_URL === "https://api.gigfine.com" ? "https://media.gigfine.com" : API_BASE_URL);
+
 export function authHeader() {
   const token = localStorage.getItem("token");
   return token ? { Authorization: `Bearer ${token}` } : {};

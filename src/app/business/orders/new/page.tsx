@@ -279,7 +279,7 @@ export default function NewOrder() {
         </div>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 z-20 border-t bg-white/95 backdrop-blur">
+      <div className="fixed bottom-0 left-[var(--shell-left,0px)] right-0 z-20 border-t bg-white/95 backdrop-blur">
         <div className="container flex items-center justify-between gap-3 py-3">
           <div>
             <div className="font-extrabold text-[#0A3D6E]">

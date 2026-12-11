@@ -76,7 +76,7 @@ function PostCard({ p }: { p: any }) {
       />
       {p.description && <p className="text-sm whitespace-pre-line mb-0">{p.description}</p>}
       <span className="text-xs text-gray-500">Media — {countLabel(p.media)}</span>
-      <MediaGallery media={p.media ?? []} fetchUrl={getRentalMediaUrlAdmin} emptyText="No photos / videos." />
+      <MediaGallery media={p.media ?? []} emptyText="No photos / videos." />
     </div>
   );
 }
@@ -147,7 +147,7 @@ export function HouseDetail({ house: h, reviewSlot }: { house: any; reviewSlot?:
 
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium text-secondary">House media — {countLabel(h.media)}</span>
-        <MediaGallery media={h.media ?? []} fetchUrl={getRentalMediaUrlAdmin} hero emptyText="No photos / videos uploaded." />
+        <MediaGallery media={h.media ?? []} hero emptyText="No photos / videos uploaded." />
       </div>
 
       <div className="flex flex-col gap-2">

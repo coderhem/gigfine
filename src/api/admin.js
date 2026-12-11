@@ -14,7 +14,7 @@ export const ADMIN_URL =
 export const isAdmin = (user) => !!user?.roles?.includes(ADMIN_ROLE);
 
 // Axios instance for admin panel calls — uses adminToken, not the user token
-const adminApi = axios.create({ baseURL: API_BASE_URL });
+export const adminApi = axios.create({ baseURL: API_BASE_URL });
 
 // First: refresh the admin token and retry once on 401 (before the handler below logs out)
 installRefresh(adminApi, "admin", { ownsAllCalls: true });

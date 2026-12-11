@@ -396,7 +396,7 @@ export default function OrderDetail({ params }: Props) {
       </div>
 
       {view === "garage" && ticked.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-20 border-t bg-white shadow-2xl">
+        <div className="fixed bottom-0 left-[var(--shell-left,0px)] right-0 z-20 border-t bg-white shadow-2xl">
           <div className="container flex flex-wrap items-center gap-2 py-3">
             <span className="mr-auto font-extrabold text-[#0A3D6E]">{ticked.length} selected</span>
             {(() => {
