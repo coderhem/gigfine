@@ -410,7 +410,7 @@ export default function Dashboard() {
         if (expanded && !isWide()) saveSidebar(null);
       }}
       className={`relative w-full rounded-lg px-3 py-2.5 text-left text-[14px] font-medium transition-all duration-200 cursor-pointer flex gap-3 items-center ${sb.center} ${
-        activeMenu === menu ? "bg-white text-secondary shadow-sm font-semibold" : "text-white/85 hover:bg-white/10 hover:text-white"
+        activeMenu === menu ? "bg-secondary text-white shadow-md shadow-secondary/25 font-semibold" : "text-gray-700 hover:bg-gray-100 hover:text-secondary"
       }`}
     >
       <span className="shrink-0 text-base">{MENU_ICON[menu]}</span>
@@ -455,15 +455,18 @@ export default function Dashboard() {
       {overlayOpen && (
         <div className="lg:hidden fixed inset-0 z-90 bg-black/40" onClick={() => saveSidebar(null)} />
       )}
-      <aside className={`fixed z-100 left-0 top-0 h-dvh ${sb.width} bg-secondary text-white shadow-lg flex flex-col transition-[width] duration-200`}>
-        <div className={`shrink-0 h-[73px] border-b border-white/20 px-4 flex items-center gap-2 ${sb.center}`}>
-          <HiShieldCheck className="text-2xl shrink-0" />
-          <span className={`${sb.label} text-lg font-bold whitespace-nowrap`}>
-            GIGFINE <span className="font-normal text-white/70">Admin</span>
+      <aside className={`fixed z-100 left-0 top-0 h-dvh ${sb.width} bg-white text-gray-700 border-r border-gray-200 shadow-sm flex flex-col transition-[width] duration-200`}>
+        {/* Brand: accent bar + name, like the reference */}
+        <div className={`shrink-0 h-[73px] border-b border-gray-200 px-4 flex items-center gap-3 ${sb.center}`}>
+          <span className={`${sb.label} h-9 w-1.5 shrink-0 rounded-full bg-secondary`} />
+          <HiShieldCheck className={`${collapsed ? "" : expanded ? "hidden" : "lg:hidden"} text-2xl shrink-0 text-secondary`} />
+          <span className={`${sb.label} min-w-0 leading-tight`}>
+            <span className="block text-[17px] font-extrabold text-secondary whitespace-nowrap">GIGFINE</span>
+            <span className="block text-[12px] text-gray-500 whitespace-nowrap">Admin panel</span>
           </span>
         </div>
 
-        <nav className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-2 lg:p-3 space-y-1">
+        <nav className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-2 lg:p-3 space-y-1.5">
           {menuBtn("riders", "Rider Details")}
           {menuBtn("passengers", "Passenger Details")}
           {menuBtn("reports", "User Reports", unseenCount)}
@@ -480,7 +483,7 @@ export default function Dashboard() {
           {menuBtn("verified", "Verified")}
         </nav>
 
-        <div className="shrink-0 border-t border-white/20 p-2 lg:p-3">
+        <div className="shrink-0 border-t border-gray-200 p-2 lg:p-3">
           <button title="Logout" onClick={handleLogout}
             className={`w-full btn btn-primary flex items-center gap-2 justify-center px-2`}>
             <MdLogout className="shrink-0 text-lg" />

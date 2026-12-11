@@ -169,6 +169,8 @@ Demo (2026-12-11): **admin → Collabs** (`admin/components/collabSection.tsx`) 
 Old markup inside `.panel` gets the look from **panel defaults** in `globals.css` (`@layer components`, so utilities still win): `.btn` 13 px / rounded-lg, `.form-control` 38 px / 13 px / grey border / blue focus ring, `label.flex-col` as an 11 px uppercase label over its field, `.h5` / `.h6` 14 px bold, `thead th` 11 px uppercase blue, `tbody td` thin grey line. Tabs use `tabsWrap` + `tabBtn(active)` (segmented pill), delete buttons `btnDanger`.
 
 Admin pass (2026-12-11): the whole dashboard is wrapped in `.panel`.
+
+Sidebar (2026-12-11): white sidebar like the reference: accent bar + "GIGFINE / Admin panel" brand, grey-700 items with icons, active item filled `bg-secondary` with white text, hover grey-100. GIGFINE blue, not Tufan orange.
 - Sidebar items are compact. The active item is white with blue text, and the badge is coral.
 - The top bar has an icon chip before the title, and the section fades in when you switch.
 - Every section was restyled:
