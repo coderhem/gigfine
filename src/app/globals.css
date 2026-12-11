@@ -60,6 +60,7 @@ html {
 }
 
 /* Business panel shell (businessShell.tsx) draws its own fixed top bar: drop main's header gap */
+main:has(> .auth-shell),
 main:has(> .business-shell) {
   margin-top: 0;
   padding-top: 0;
@@ -92,6 +93,23 @@ main:has(> .business-shell) {
   resize: vertical;
   overflow: auto;
 }
+/* Login card (AuthShell): bigger fields, like the reference login */
+.panel .auth-card .form-control {
+  height: 44px;
+  padding: 0 1rem;
+  font-size: 15px;
+  border-radius: 10px;
+}
+.panel .auth-card .btn {
+  height: 44px;
+  font-size: 15px;
+  border-radius: 10px;
+  justify-content: center;
+}
+.panel .auth-card .form-group {
+  margin-bottom: 1rem;
+}
+
 /* Dropdowns / inputs inside a table row: compact */
 .panel td .form-control {
   height: 32px;

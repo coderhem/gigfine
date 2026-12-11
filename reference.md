@@ -172,6 +172,8 @@ Admin pass (2026-12-11): the whole dashboard is wrapped in `.panel`.
 
 Inputs / dropdowns (2026-12-11): `.panel .form-control` is unlayered in globals.css (form.css's `.form-control` is unlayered and won before, so dropdowns were 56px). Now 38px, 13px, rounded-lg like the reference. Filter bars: a grid (`grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 items-end`) with equal fields, as on admin → User Reports.
 
+Login pages (2026-12-11): `components/ui/authShell.tsx` on /business/login and /admin/login: slim brand bar (accent bar + GIGFINE + panel name), one centred 400px card (secondary→primary strip, icon circle, title, 44px fields), one small footer line. Public header / footer hidden there (`isAuthPage`). No bike animation (that is Tufan's own).
+
 Sidebar (2026-12-11): white sidebar like the reference: accent bar + "GIGFINE / Admin panel" brand, grey-700 items with icons, active item filled `bg-secondary` with white text, hover grey-100. GIGFINE blue, not Tufan orange.
 - Sidebar items are compact. The active item is white with blue text, and the badge is coral.
 - The top bar has an icon chip before the title, and the section fades in when you switch.

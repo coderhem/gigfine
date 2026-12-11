@@ -24,6 +24,7 @@ import RentalHeader from "./rentalHeader";
 import { useSelector } from "react-redux";
 import { usePathname } from "next/navigation";
 import { useBusinessShell } from "@/app/business/_components/businessShell";
+import { isAuthPage } from "@/app/components/ui/authShell";
 
 export default function HeaderSwitcher() {
   const pathname = usePathname();
@@ -31,6 +32,8 @@ export default function HeaderSwitcher() {
   // Admin pages मा header नै नदेखाउने
   const user = useSelector((state: any) => state.auth.user);
   const businessShell = useBusinessShell();
+  // Login pages draw their own brand bar (AuthShell)
+  if (isAuthPage(pathname)) return null;
   if (pathname.startsWith("/admin")) {
     return null;
   }

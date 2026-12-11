@@ -8,6 +8,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useDispatch } from "react-redux";
+import AuthShell from "@/app/components/ui/authShell";
+import { FaBriefcase } from "react-icons/fa";
 
 const BusinessLogin = () => {
   const router = useRouter();
@@ -39,17 +41,14 @@ const BusinessLogin = () => {
   }
 
   return (
-    <section className="py-8 md:py-11 lg:py-14 relative before:absolute before:inset-0 before:bg-[url('./assets/images/bg-img.png')] before:object-center before:object-cover before:-z-1 before:bg-bottom before:bg-cover before:bg-no-repeat">
-      <div className="bg-white rounded-2xl shadow-2xl border border-secondary/10 p-6 sm:p-8 w-full max-w-md mx-auto">
-        <h2 className="h3 normal-case text-center mb-1">
-          Business <span className="text-primary">Login</span>
-        </h2>
-        <p className="text-center text-sm text-gray-500 mb-6">
-          See the reports GIGFINE forwards to your business
-        </p>
-        <LoginForm variant="business" />
-      </div>
-    </section>
+    <AuthShell
+      subtitle="Business panel"
+      icon={<FaBriefcase />}
+      title="Business Login"
+      lead="Reports, service orders and bills for your business"
+    >
+      <LoginForm variant="business" />
+    </AuthShell>
   );
 };
 

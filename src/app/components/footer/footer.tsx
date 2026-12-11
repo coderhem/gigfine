@@ -6,6 +6,7 @@ import { GIGFINE_PLAY_URL, RENTAL_PLAY_URL, RIDE_SHARING_APPS } from "@/app/seo"
 import GooglePlayBadge from "@/app/components/landing/googlePlayBadge";
 import AdminFooter from "./adminFooter";
 import { useBusinessShell } from "@/app/business/_components/businessShell";
+import { isAuthPage } from "@/app/components/ui/authShell";
 
 // Absolute hrefs: relative ones broke on nested routes (/client/profile → /client/contact-us)
 const LINKS = [
@@ -36,6 +37,8 @@ const Footer = () => {
   // Business panel sidebar has its own Help / Privacy / Terms links
   const businessShell = useBusinessShell();
   if (businessShell) return null;
+  // Login pages draw their own small footer (AuthShell)
+  if (isAuthPage(pathname)) return null;
   // Admin: a one-line footer; the dashboard draws it itself, beside its fixed sidebar
   if (pathname.startsWith("/admin/dashboard")) return null;
   if (pathname.startsWith("/admin")) return <AdminFooter />;
