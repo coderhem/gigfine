@@ -5,8 +5,24 @@ import { BUSINESS_STATUS_LABEL, BUSINESS_TYPE_LABEL } from "@/api/business";
 import { apiErrorMessage } from "@/api/config";
 import DeleteBtn from "@/app/components/crudOperationBtns/deleteBtn";
 import LoadingSvg from "@/app/components/loader/loadingSvg";
+import {
+  Avatar,
+  btnMain,
+  btnOutline,
+  Card,
+  DataTable,
+  Field,
+  FilterBar,
+  inputCls,
+  KpiCard,
+  KpiRow,
+  labelCls,
+  StatusBadge,
+  tdCls,
+} from "@/app/components/ui/panel";
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
+import { FaCarSide, FaEdit, FaExclamationTriangle, FaHandshake, FaPlus, FaSearch, FaTools } from "react-icons/fa";
 
 const TYPE_LABEL = BUSINESS_TYPE_LABEL as Record<string, string>;
 const STATUS_LABEL = BUSINESS_STATUS_LABEL as Record<string, string>;
@@ -149,17 +165,20 @@ export default function CollabSection() {
         ? `now ${s.type ? TYPE_LABEL[s.type] ?? s.type : "no type"}`
         : null;
 
-  const sideCell = (s: Side, type: string) => {
+  const sideCell = (s: Side, type: string, tone: string) => {
     const warn = warning(s, type);
     return (
-      <>
-        <div className="font-medium">{s.name}</div>
-        <div className="text-xs text-gray-500">
-          {s.phone ?? "-"}
-          {s.businessLocation ? ` · ${s.businessLocation}` : ""}
+      <div className="flex items-start gap-2.5">
+        <Avatar name={s.name} tone={tone} />
+        <div className="min-w-0">
+          <div className="font-semibold text-[#0A3D6E]">{s.name}</div>
+          <div className="text-[11px] text-gray-400">
+            {s.phone ?? "—"}
+            {s.businessLocation ? ` · ${s.businessLocation}` : ""}
+          </div>
+          {warn && <div className="mt-1"><StatusBadge tone="amber">{warn}</StatusBadge></div>}
         </div>
-        {warn && <span className="text-xs px-2 py-0.5 rounded bg-yellow-100 text-yellow-800">{warn}</span>}
-      </>
+      </div>
     );
   };
 
@@ -172,6 +191,11 @@ export default function CollabSection() {
     return [...seen.entries()].sort((a, b) => a[1].localeCompare(b[1]));
   }, [collabs]);
 
+  const garageCount = useMemo(() => new Set(collabs.map((c) => c.garageBusiness.businessId)).size, [collabs]);
+  const attention = collabs.filter(
+    (c) => warning(c.rideBusiness, "RIDE_SHARING") || warning(c.garageBusiness, "GARAGE"),
+  ).length;
+
   if (loading) {
     return (
       <div className="flex justify-center py-10">
@@ -181,93 +205,110 @@ export default function CollabSection() {
   }
 
   return (
-    <>
-      <form onSubmit={handleCreate} className="mb-4 bg-white p-4 rounded-xl shadow">
-        <h3 className="h6 mb-3">New collab</h3>
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="flex flex-col gap-3">
-            <label className="flex flex-col text-sm">
-              Ride-sharing business
-              <select className="form-control py-2!" value={rideId} onChange={(e) => pickRide(e.target.value)}>
-                <option value="">Choose...</option>
-                {rideBusinesses.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.businessName}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {rideBusinesses.length === 0 && (
-              <p className="text-xs text-yellow-700">
-                No approved business with type &quot;{TYPE_LABEL.RIDE_SHARING}&quot;. Set the type on the
-                Businesses page.
-              </p>
-            )}
-            <label className="flex flex-col text-sm">
-              Note (optional)
-              <textarea
-                className="form-control py-2!"
-                rows={3}
-                maxLength={500}
-                placeholder="e.g. what was agreed"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-              />
-            </label>
-          </div>
+    <div className="panel animate-fadeIn">
+      <KpiRow>
+        <KpiCard icon={<FaHandshake size={16} />} label="Collabs" value={collabs.length} hint="ride-sharing ↔ garage links" />
+        <KpiCard icon={<FaCarSide size={16} />} label="Ride-sharing" value={rideFilterOptions.length}
+          hint={`${rideBusinesses.length} approved in total`} />
+        <KpiCard icon={<FaTools size={16} />} label="Garages linked" value={garageCount}
+          hint={`${garages.length} approved in total`} tone="bg-green-50 text-green-700" />
+        <KpiCard icon={<FaExclamationTriangle size={15} />} label="Needs a look" value={attention}
+          hint={attention ? "not approved or type changed" : "all fine"}
+          tone={attention ? "bg-amber-50 text-amber-700" : "bg-gray-100 text-gray-400"} />
+      </KpiRow>
 
-          <div className="flex flex-col text-sm">
-            <div className="flex items-center justify-between">
-              <span>Garages ({garageIds.length} chosen)</span>
-              <input
-                type="text"
-                className="form-control py-1! text-xs! max-w-44"
-                placeholder="Search garage"
-                value={garageSearch}
-                onChange={(e) => setGarageSearch(e.target.value)}
-              />
-            </div>
-            <div className="mt-1 max-h-52 overflow-y-auto border border-secondary/20 rounded p-2">
-              {!rideId ? (
-                <p className="text-gray-500 text-center py-4">Choose the ride-sharing business first.</p>
-              ) : garageOptions.length === 0 ? (
-                <p className="text-gray-500 text-center py-4">
-                  {garages.length === 0
-                    ? `No approved business with type "${TYPE_LABEL.GARAGE}".`
-                    : "No more garages to add."}
+      <Card title="New collab" subtitle="Only these garages get the company's service orders.">
+        <form onSubmit={handleCreate}>
+          <div className="grid gap-5 md:grid-cols-2">
+            <div className="flex flex-col gap-4">
+              <Field label="Ride-sharing business">
+                <select className={inputCls} value={rideId} onChange={(e) => pickRide(e.target.value)}>
+                  <option value="">Choose…</option>
+                  {rideBusinesses.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.businessName}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              {rideBusinesses.length === 0 && (
+                <p className="mb-0 text-[12px] text-amber-700">
+                  No approved business with type &quot;{TYPE_LABEL.RIDE_SHARING}&quot;. Set the type on the Businesses page.
                 </p>
-              ) : (
-                garageOptions.map((g) => (
-                  <label
-                    key={g.id}
-                    className="flex items-center gap-2 px-2 py-1 rounded hover:bg-gray-100 cursor-pointer"
-                  >
-                    <input type="checkbox" checked={garageIds.includes(g.id)} onChange={() => toggleGarage(g.id)} />
-                    {g.businessName}
-                    {g.businessLocation && <span className="text-xs text-gray-400">{g.businessLocation}</span>}
-                  </label>
-                ))
+              )}
+              <Field label="Note (optional)">
+                <textarea
+                  className={`${inputCls} h-auto py-2`}
+                  rows={3}
+                  maxLength={500}
+                  placeholder="e.g. what was agreed"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                />
+              </Field>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-end justify-between gap-3">
+                <span className={labelCls}>
+                  Garages <span className="text-secondary">({garageIds.length} chosen)</span>
+                </span>
+                <div className="relative w-48">
+                  <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={12} />
+                  <input
+                    type="text"
+                    className={`${inputCls} h-[32px] pl-8 text-[12px]`}
+                    placeholder="Search garage"
+                    value={garageSearch}
+                    onChange={(e) => setGarageSearch(e.target.value)}
+                  />
+                </div>
+              </div>
+              <div className="max-h-56 overflow-y-auto rounded-lg border border-gray-200 bg-gray-50 p-2">
+                {!rideId ? (
+                  <p className="mb-0 py-6 text-center text-[13px] text-gray-400">Choose the ride-sharing business first.</p>
+                ) : garageOptions.length === 0 ? (
+                  <p className="mb-0 py-6 text-center text-[13px] text-gray-400">
+                    {garages.length === 0
+                      ? `No approved business with type "${TYPE_LABEL.GARAGE}".`
+                      : "No more garages to add."}
+                  </p>
+                ) : (
+                  garageOptions.map((g) => {
+                    const on = garageIds.includes(g.id);
+                    return (
+                      <label
+                        key={g.id}
+                        className={`mb-1 flex cursor-pointer items-center gap-2.5 rounded-lg border px-2.5 py-2 text-[13px] transition-all last:mb-0 ${
+                          on ? "border-secondary/40 bg-secondary/5" : "border-transparent bg-white hover:border-gray-200"
+                        }`}
+                      >
+                        <input type="checkbox" className="accent-[#0c589c]" checked={on} onChange={() => toggleGarage(g.id)} />
+                        <span className="font-medium text-[#0A3D6E]">{g.businessName}</span>
+                        {g.businessLocation && <span className="text-[11px] text-gray-400">{g.businessLocation}</span>}
+                      </label>
+                    );
+                  })
+                )}
+              </div>
+              {rideId && linkedGarageIds.size > 0 && (
+                <p className="mb-0 text-[11px] text-gray-400">
+                  {linkedGarageIds.size} garage{linkedGarageIds.size === 1 ? "" : "s"} already linked (hidden).
+                </p>
               )}
             </div>
-            {rideId && linkedGarageIds.size > 0 && (
-              <p className="text-xs text-gray-500 mt-1">
-                {linkedGarageIds.size} garage{linkedGarageIds.size === 1 ? "" : "s"} already linked (hidden).
-              </p>
-            )}
           </div>
-        </div>
-        <button type="submit" className="btn btn-primary py-2 mt-3" disabled={saving}>
-          Create collab
-        </button>
-      </form>
+          <div className="mt-4 flex justify-end border-t border-gray-100 pt-4">
+            <button type="submit" className={btnMain} disabled={saving}>
+              <FaPlus size={12} /> Create collab{garageIds.length > 1 ? `s (${garageIds.length})` : ""}
+            </button>
+          </div>
+        </form>
+      </Card>
 
-      <div className="mb-3 flex flex-wrap gap-3 items-center justify-between">
-        <p className="text-sm text-gray-500">
-          Total: <span className="font-semibold text-primary">{shown.length}</span> collabs
-        </p>
-        <label className="flex items-center gap-2 text-sm">
-          Ride-sharing business
-          <select className="form-control py-1!" value={rideFilter} onChange={(e) => setRideFilter(e.target.value)}>
+      <FilterBar>
+        <Field label="Ride-sharing business" className="w-full sm:w-64">
+          <select className={inputCls} value={rideFilter} onChange={(e) => setRideFilter(e.target.value)}>
             <option value="">All</option>
             {rideFilterOptions.map(([id, name]) => (
               <option key={id} value={id}>
@@ -275,87 +316,67 @@ export default function CollabSection() {
               </option>
             ))}
           </select>
-        </label>
-      </div>
+        </Field>
+        <p className="mb-0 ml-auto text-[13px] text-gray-500">
+          Showing <span className="font-bold text-secondary">{shown.length}</span> of {collabs.length} collabs
+        </p>
+      </FilterBar>
 
-      <div className="rounded-xl bg-white px-3 lg:px-6 py-6 shadow">
-        <div className="overflow-x-auto">
-          <table className="min-w-full w-full border-collapse text-sm">
-            <thead className="bg-secondary/20 text-secondary">
-              <tr>
-                <th className="px-4 py-3 text-start">S.No.</th>
-                <th className="px-4 py-3 text-start">Ride-sharing</th>
-                <th className="px-4 py-3 text-start">Garage</th>
-                <th className="px-4 py-3 text-start">Note</th>
-                <th className="px-4 py-3 text-start">Created</th>
-                <th className="px-4 py-3 text-start">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="text-gray-700">
-              {shown.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="pt-6 text-center text-gray-500">
-                    No collabs yet. Create one above.
-                  </td>
-                </tr>
-              ) : (
-                shown.map((c, i) => (
-                  <tr key={c.id} className="border-b border-secondary/20 hover:bg-gray-300/20 align-top">
-                    <td className="px-4 py-3">{i + 1}</td>
-                    <td className="px-4 py-3">{sideCell(c.rideBusiness, "RIDE_SHARING")}</td>
-                    <td className="px-4 py-3">{sideCell(c.garageBusiness, "GARAGE")}</td>
-                    <td className="px-4 py-3 max-w-64">
-                      {editing?.id === c.id ? (
-                        <div className="flex flex-col gap-1">
-                          <textarea
-                            className="form-control py-1! text-xs!"
-                            rows={2}
-                            maxLength={500}
-                            value={editing.note}
-                            onChange={(e) => setEditing({ id: c.id, note: e.target.value })}
-                          />
-                          <div className="flex gap-2">
-                            <button className="btn btn-primary py-0.5! px-2! text-xs" onClick={saveNote}>
-                              Save
-                            </button>
-                            <button className="btn py-0.5! px-2! text-xs" onClick={() => setEditing(null)}>
-                              Cancel
-                            </button>
-                          </div>
-                        </div>
-                      ) : (
-                        <span className="whitespace-pre-wrap">{c.note || <span className="text-gray-400">-</span>}</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      {c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "-"}
-                      {c.createdByAdminId != null && (
-                        <div className="text-xs text-gray-500">by admin #{c.createdByAdminId}</div>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex gap-3 items-center">
-                        <button
-                          className="text-xs underline text-secondary hover:text-primary cursor-pointer"
-                          onClick={() => setEditing({ id: c.id, note: c.note ?? "" })}
-                        >
-                          Edit note
-                        </button>
-                        <DeleteBtn
-                          deleteText="Delete"
-                          className="text-xs"
-                          confirmTitle={`End collab ${c.rideBusiness.name} ↔ ${c.garageBusiness.name}?`}
-                          onConfirm={() => handleDelete(c)}
-                        />
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </>
+      <Card>
+        <DataTable
+          head={["#", "Ride-sharing", "Garage", "Note", "Created", ""]}
+          empty={shown.length === 0 ? (collabs.length === 0 ? "No collabs yet. Create one above." : "No collab for this business.") : undefined}
+        >
+          {shown.map((c, i) => (
+            <tr key={c.id} className="transition-colors hover:bg-secondary/5">
+              <td className={`${tdCls} text-[11px] text-gray-400`}>{i + 1}</td>
+              <td className={tdCls}>{sideCell(c.rideBusiness, "RIDE_SHARING", "bg-secondary/10 text-secondary")}</td>
+              <td className={tdCls}>{sideCell(c.garageBusiness, "GARAGE", "bg-green-50 text-green-700")}</td>
+              <td className={`${tdCls} max-w-64`}>
+                {editing?.id === c.id ? (
+                  <div className="flex flex-col gap-2">
+                    <textarea
+                      className={`${inputCls} h-auto py-1.5 text-[12px]`}
+                      rows={2}
+                      maxLength={500}
+                      autoFocus
+                      value={editing.note}
+                      onChange={(e) => setEditing({ id: c.id, note: e.target.value })}
+                    />
+                    <div className="flex gap-2">
+                      <button type="button" className="btn btn-primary px-3! py-1! text-[12px]" onClick={saveNote}>
+                        Save
+                      </button>
+                      <button type="button" className={`${btnOutline} py-1 text-[12px]`} onClick={() => setEditing(null)}>
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <span className="whitespace-pre-wrap text-gray-600">{c.note || <span className="text-gray-300">—</span>}</span>
+                )}
+              </td>
+              <td className={`${tdCls} whitespace-nowrap`}>
+                <div>{c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "—"}</div>
+                {c.createdByAdminId != null && <div className="text-[11px] text-gray-400">by admin #{c.createdByAdminId}</div>}
+              </td>
+              <td className={`${tdCls} text-right`}>
+                <div className="flex items-center justify-end gap-2">
+                  <button type="button" className={btnOutline} title="Edit note" onClick={() => setEditing({ id: c.id, note: c.note ?? "" })}>
+                    <FaEdit size={12} /> Note
+                  </button>
+                  <DeleteBtn
+                    deleteText="End"
+                    className="rounded-lg! border border-red-200 bg-white px-3 py-1.5 text-[13px]! font-medium text-red-600 hover:bg-red-50"
+                    confirmTitle={`End collab ${c.rideBusiness.name} ↔ ${c.garageBusiness.name}?`}
+                    onConfirm={() => handleDelete(c)}
+                  />
+                </div>
+              </td>
+            </tr>
+          ))}
+        </DataTable>
+      </Card>
+    </div>
   );
 }

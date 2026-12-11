@@ -66,6 +66,12 @@ export type OrderRider = {
   servedAt?: string | null;
   ratingStars?: number | null;
   ratingComment?: string | null;
+  // The rider's SENT bill (null until a garage sends one)
+  billId?: number | null;
+  billNo?: string | null;
+  billStatus?: "ISSUED" | "DISPUTED" | "ACCEPTED" | null;
+  billTotal?: number | null; // rupees
+  billRiderTotal?: number | null;
 };
 
 export type Order = {

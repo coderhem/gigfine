@@ -19,6 +19,7 @@ import {
   setRiderStatus,
   VEHICLE_TYPE_LABEL,
 } from "@/api/serviceOrders";
+import { getOrderBills, rs } from "@/api/serviceBills";
 import LoadingSvg from "@/app/components/loader/loadingSvg";
 import Link from "next/link";
 import { use, useEffect, useMemo, useState } from "react";
@@ -31,6 +32,7 @@ import {
   FaEdit,
   FaFileExcel,
   FaFilePdf,
+  FaFileInvoice,
   FaHourglassHalf,
   FaPhoneAlt,
   FaStar,
@@ -53,6 +55,7 @@ import {
   type OrderRider,
   type RiderInput,
 } from "../_components/orderUi";
+import { BillBadge, BillEditor, BillsCard, BillView, type Bill, type OrderBills } from "../_components/billUi";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -72,13 +75,26 @@ export default function OrderDetail({ params }: Props) {
   const [noteText, setNoteText] = useState("");
   const [editing, setEditing] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [bills, setBills] = useState<OrderBills | null>(null);
+  const [editor, setEditor] = useState<{ riders: OrderRider[]; existing: Bill | null } | null>(null);
+  const [viewing, setViewing] = useState<number | null>(null); // order rider id
 
   useEffect(() => {
     if (!view) return;
     getOrder(id)
       .then(setOrder)
       .catch((err) => toast.error(apiErrorMessage(err, "Failed to load the order")));
+    getOrderBills(id)
+      .then(setBills)
+      .catch(() => setBills(null)); // bills are extra: the order still works
   }, [view, id]);
+
+  // After a bill change: bills and rider rows (issuing completes riders)
+  const reloadBills = () => {
+    getOrderBills(id).then(setBills).catch(() => undefined);
+    getOrder(id).then(setOrder).catch(() => undefined);
+  };
+  const billOf = (riderId: number) => bills?.bills.find((b) => b.orderRiderId === riderId) ?? null;
 
   const myId = business?.id;
   const mine = view === "garage" ? order?.garages?.find((g: BusinessRef) => g.businessId === myId) : null;
@@ -88,6 +104,16 @@ export default function OrderDetail({ params }: Props) {
     if (view !== "garage" || !order || order.status === "CANCELLED" || !iAccepted) return false;
     if (r.status === "COMPLETED" || r.status === "CANCELLED") return false;
     return r.status === "PENDING" || !r.garage || r.garage.businessId === myId;
+  };
+
+  // Garage: may make / change this rider's bill
+  const canBill = (r: OrderRider) => {
+    if (view !== "garage" || !order || order.status === "CANCELLED" || !iAccepted) return false;
+    if (r.status === "CANCELLED" || r.status === "REJECTED") return false;
+    if (r.status !== "PENDING" && r.garage && r.garage.businessId !== myId) return false;
+    const own = billOf(r.id);
+    if (!own && r.billStatus) return false; // another garage's bill
+    return own?.status !== "ACCEPTED";
   };
 
   const run = async (call: () => Promise<Order>, done: string) => {
@@ -259,6 +285,10 @@ export default function OrderDetail({ params }: Props) {
             </ul>
           </div>
 
+          {bills && (
+            <BillsCard data={bills} view={view} companyName={order.rideBusiness?.name ?? "Company"} onChanged={reloadBills} />
+          )}
+
           {view === "ride" && ["OPEN", "PENDING"].includes(order.status) && (
             <button type="button" className="w-full text-sm text-red-600 underline cursor-pointer"
               onClick={() => confirm("Cancel this order? Riders still waiting are told the service is no longer offered.") &&
@@ -295,13 +325,14 @@ export default function OrderDetail({ params }: Props) {
                   <th className="py-2 pr-2">Vehicle</th>
                   <th className="py-2 pr-2">Status</th>
                   <th className="py-2 pr-2">Garage / note</th>
+                  <th className="py-2 pr-2">Bill</th>
                   <th className="py-2 pr-2">Rating</th>
                   <th />
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {shown.length === 0 && (
-                  <tr><td colSpan={7} className="py-6 text-center text-gray-400">No rider matches.</td></tr>
+                  <tr><td colSpan={8} className="py-6 text-center text-gray-400">No rider matches.</td></tr>
                 )}
                 {shown.map((r: OrderRider) => (
                   <tr key={r.id} className={ticked.includes(r.id) ? "bg-secondary/5" : ""}>
@@ -334,6 +365,11 @@ export default function OrderDetail({ params }: Props) {
                       {r.garage && r.status !== "PENDING" && <div>{r.garage.name}{r.servedAt ? ` · ${new Date(r.servedAt).toLocaleDateString()}` : ""}</div>}
                       {r.note && <div className="mt-1 rounded bg-amber-50 px-2 py-1 text-amber-900">“{r.note}”</div>}
                     </td>
+                    <td className="py-3 pr-2 text-xs">
+                      <BillCell rider={r} bill={billOf(r.id)} canBill={canBill(r)}
+                        onView={() => setViewing(r.id)}
+                        onEdit={() => setEditor({ riders: [r], existing: billOf(r.id) })} />
+                    </td>
                     <td className="py-3 pr-2">
                       {r.ratingStars != null ? (
                         <span className="flex items-center gap-1 text-amber-500" title={r.ratingComment ?? ""}>
@@ -363,6 +399,15 @@ export default function OrderDetail({ params }: Props) {
         <div className="fixed bottom-0 left-0 right-0 z-20 border-t bg-white shadow-2xl">
           <div className="container flex flex-wrap items-center gap-2 py-3">
             <span className="mr-auto font-extrabold text-[#0A3D6E]">{ticked.length} selected</span>
+            {(() => {
+              const billable = (order.riders ?? []).filter((r: OrderRider) => ticked.includes(r.id) && canBill(r));
+              return billable.length > 0 && (
+                <button type="button" className="btn py-2 bg-[#0A3D6E]! text-white! flex items-center gap-2" disabled={busy}
+                  onClick={() => setEditor({ riders: billable, existing: billable.length === 1 ? billOf(billable[0].id) : null })}>
+                  <FaFileInvoice /> {billable.length === 1 ? "Make bill" : `Same bill for ${billable.length}`}
+                </button>
+              );
+            })()}
             <button type="button" className="btn py-2 bg-secondary! text-white! flex items-center gap-2" disabled={busy} onClick={() => applyStatus("APPROVED")}>
               <FaCheck /> Approve
             </button>
@@ -408,6 +453,21 @@ export default function OrderDetail({ params }: Props) {
         </Modal>
       )}
 
+      {editor && (
+        <BillEditor orderId={order.id} companyName={order.rideBusiness?.name ?? "Company"} riders={editor.riders} existing={editor.existing}
+          onClose={() => setEditor(null)}
+          onSaved={() => { setEditor(null); setViewing(null); setTicked([]); reloadBills(); }} />
+      )}
+
+      {viewing != null && billOf(viewing) && (
+        <BillView bill={billOf(viewing)!} view={view} companyName={order.rideBusiness?.name ?? "Company"}
+          onClose={() => setViewing(null)} onChanged={reloadBills}
+          onEdit={(() => {
+            const r = (order.riders ?? []).find((x: OrderRider) => x.id === viewing);
+            return r && canBill(r) ? () => { setViewing(null); setEditor({ riders: [r], existing: billOf(r.id) }); } : undefined;
+          })()} />
+      )}
+
       {editing && <EditModal order={order} onClose={() => setEditing(false)} onSaved={(o) => { setOrder(o); setEditing(false); }} />}
 
       {adding && (
@@ -422,6 +482,39 @@ export default function OrderDetail({ params }: Props) {
         />
       )}
     </section>
+  );
+}
+
+// The bill in a rider row: status + total, then View / Make bill / Continue / Fix / Change
+function BillCell({ rider, bill, canBill, onView, onEdit }: {
+  rider: OrderRider; bill: Bill | null; canBill: boolean; onView: () => void; onEdit: () => void;
+}) {
+  const status = bill?.status ?? rider.billStatus ?? null;
+  const total = bill?.total ?? rider.billTotal;
+  if (!status) {
+    return canBill && rider.status !== "PENDING" ? (
+      <button type="button" className="font-semibold text-secondary underline cursor-pointer" onClick={onEdit}>Make bill</button>
+    ) : <span className="text-gray-400">—</span>;
+  }
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center gap-1">
+        <b>{rs(total)}</b>
+        <BillBadge bill={{ status, companyPaidAt: bill?.companyPaidAt ?? null }} />
+      </div>
+      <div className="flex gap-2">
+        {bill && status !== "DRAFT" && (
+          <button type="button" className="text-secondary underline cursor-pointer" onClick={onView}>
+            {status === "ISSUED" && !canBill ? "Check" : "View"}
+          </button>
+        )}
+        {canBill && (
+          <button type="button" className="text-secondary underline cursor-pointer" onClick={onEdit}>
+            {status === "DRAFT" ? "Continue" : status === "DISPUTED" ? "Fix" : "Change"}
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
 

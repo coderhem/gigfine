@@ -199,6 +199,38 @@ export const deleteCollab = async (id) => {
   await adminApi.delete(`/api/v1/collabs/${id}`);
 };
 
+// ---------- Parts catalogue (items garages put on bills) ----------
+
+// { categories: [...], parts: [...] } — ACTIVE items only (what garages see)
+export const getPartCatalogue = async () => (await adminApi.get("/api/v1/parts")).data;
+
+// status: CUSTOM (garages' own items to review, default) | ACTIVE | HIDDEN | MERGED
+export const getAdminParts = async (status = "CUSTOM") =>
+  (await adminApi.get("/api/v1/parts/admin", { params: { status } })).data;
+
+// data: { name, categoryId, vehicleTypes: ["BIKE",..] (empty = all), kind: PART|SERVICE, unit, aliases: [..] }
+export const createPart = async (data) => (await adminApi.post("/api/v1/parts", data)).data;
+
+// Same fields + status: ACTIVE approves a garage item / shows a hidden one, HIDDEN takes it out
+export const updatePart = async (id, data) => (await adminApi.put(`/api/v1/parts/${id}`, data)).data;
+
+// Garage item -> merged into a catalogue item (its name becomes another name of the target)
+export const mergePart = async (id, targetId) =>
+  (await adminApi.post(`/api/v1/parts/${id}/merge`, { targetId })).data;
+
+// Garage items only (catalogue items are hidden instead)
+export const deletePart = async (id) => {
+  await adminApi.delete(`/api/v1/parts/${id}`);
+};
+
+export const getPartCategories = async () => (await adminApi.get("/api/v1/parts/categories")).data;
+
+export const createPartCategory = async (data) =>
+  (await adminApi.post("/api/v1/parts/categories", data)).data;
+
+export const updatePartCategory = async (id, data) =>
+  (await adminApi.put(`/api/v1/parts/categories/${id}`, data)).data;
+
 // Registration certificate / PAN images. Returns an object URL — revoke it when done.
 export const getBusinessDocUrlAdmin = async (fileName) => {
   const res = await adminApi.get(

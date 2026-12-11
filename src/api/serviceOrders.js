@@ -139,7 +139,7 @@ export const setRiderStatus = async (id, riderIds, status, note) =>
 export const getOrder = async (id) => (await api.get(`${BASE}/${id}`, opts())).data;
 
 // Downloads a report with the login token and saves it (CSV opens in Excel)
-async function saveFile(url, fileName, headers) {
+export async function saveFile(url, fileName, headers) {
   const res = await api.get(url, { headers, responseType: "blob" });
   const href = URL.createObjectURL(res.data);
   const a = document.createElement("a");

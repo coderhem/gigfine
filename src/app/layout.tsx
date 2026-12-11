@@ -6,7 +6,7 @@ import {
   SITE_TITLE,
   SITE_URL,
 } from "./seo";
-import { Outfit, Montserrat } from "next/font/google";
+import { Outfit, Montserrat, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import Footer from "@/app/components/footer/footer";
 import Fancybox from "@/app/components/fancybox/popup";
@@ -19,6 +19,13 @@ import Script from "next/script";
 const outfit = Outfit({
   variable: "--font-outfit",
   subsets: ["latin"],
+});
+
+// Logged-in panels only (class "panel", see reference.md)
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 const montserrat = Montserrat({
@@ -70,7 +77,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${outfit.variable} ${montserrat.variable} h-full antialiased`}
+      className={`${outfit.variable} ${montserrat.variable} ${jakarta.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <Providers>

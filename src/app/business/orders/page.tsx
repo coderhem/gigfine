@@ -16,7 +16,7 @@ import LoadingSvg from "@/app/components/loader/loadingSvg";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { FaCarSide, FaDownload, FaPlus, FaTimes, FaUsers } from "react-icons/fa";
+import { FaCarSide, FaDownload, FaFileInvoice, FaPlus, FaTimes, FaUsers } from "react-icons/fa";
 import {
   Badge,
   gradient,
@@ -111,8 +111,16 @@ export default function BusinessOrders() {
                 </p>
               </div>
             </div>
+            {view === "garage" && (
+              <Link href="/business/orders/statement" className="btn py-2 bg-white/15! text-white! border-white/30! flex items-center gap-2">
+                <FaFileInvoice /> Bills statement
+              </Link>
+            )}
             {view === "ride" && (
               <div className="flex gap-2">
+                <Link href="/business/orders/statement" className="btn py-2 bg-white/15! text-white! border-white/30! flex items-center gap-2">
+                  <FaFileInvoice /> Bills statement
+                </Link>
                 <button
                   type="button"
                   className="btn py-2 bg-white/15! text-white! border-white/30! flex items-center gap-2"

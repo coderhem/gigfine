@@ -37,3 +37,24 @@ body {
 html {
   scroll-behavior: smooth;
 }
+
+/* Logged-in panels (reference.md): wrap a panel screen in class "panel".
+   Unlayered on purpose so it wins over the public heading styles (Outfit, capitalize). */
+.panel {
+  font-family: var(--font-jakarta), var(--font-outfit), sans-serif;
+}
+.panel :is(h1, h2, h3, h4, h5, h6) {
+  font-family: inherit;
+  text-transform: none;
+}
+.panel *:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+@keyframes panelFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fadeIn {
+  animation: panelFadeIn 0.22s ease-out both;
+}

@@ -4,24 +4,33 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { MdLogout } from "react-icons/md";
+import { FaBell, FaClipboardList, FaFileInvoice, FaFlag } from "react-icons/fa";
 import headerLogo from "@/public/images/gigfine-logo-img.png";
 import { logout } from "@/redux/auth/authSlice";
 import { isBusiness } from "@/api/business";
+import { initials } from "@/app/business/orders/_components/orderUi";
 
-// Approved businesses only
+// Approved businesses only. `match` decides which tab is lit (sub-pages light their tab too).
 const NAV = [
-  { href: "/business", label: "Reports" },
+  { href: "/business", label: "Reports", icon: FaFlag, match: (p: string) => p === "/business" || p.startsWith("/business/reports") },
   // Ride-sharing companies and garages (other types see a short note there)
-  { href: "/business/orders", label: "Orders" },
-  { href: "/business/notifications", label: "Notifications" },
+  {
+    href: "/business/orders",
+    label: "Orders",
+    icon: FaClipboardList,
+    match: (p: string) => p.startsWith("/business/orders") && !p.startsWith("/business/orders/statement"),
+  },
+  { href: "/business/orders/statement", label: "Bills", icon: FaFileInvoice, match: (p: string) => p.startsWith("/business/orders/statement") },
+  { href: "/business/notifications", label: "Notifications", icon: FaBell, match: (p: string) => p.startsWith("/business/notifications") },
 ];
 
-// Header for business.gigfine.com (/business/*)
+// Header for business.gigfine.com (/business/*). Same height on every screen (main has a fixed
+// top gap): tabs show icons only on small screens.
 const BusinessHeader = () => {
-  const { user } = useSelector((state: any) => state.auth);
+  const { user } = useSelector((state: { auth: { user: { name?: string; roles?: string[] } | null } }) => state.auth);
   const dispatch = useDispatch();
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
 
   const handleLogout = () => {
     dispatch(logout());
@@ -29,60 +38,74 @@ const BusinessHeader = () => {
   };
 
   return (
-    <header className="fixed left-0 right-0 z-30 bg-white shadow-md">
+    <header className="fixed left-0 right-0 z-30 bg-white/95 backdrop-blur shadow-md">
       <div className="container">
-        <div className="py-4 flex flex-wrap justify-between -mx-1 items-center">
-          <Link href="/business" className="px-1 flex items-center gap-2">
+        <div className="py-3 md:py-4 flex items-center justify-between gap-3">
+          <Link href="/business" className="flex shrink-0 items-center gap-2">
             <Image
               src={headerLogo}
               width={600}
               height={200}
               alt="GIGFINE Business"
               loading="eager"
-              className="w-28 md:w-44 h-auto"
+              className="w-24 md:w-40 h-auto"
             />
-            <span className="text-xs md:text-sm font-semibold px-2 py-1 rounded bg-secondary text-white">
+            <span className="max-sm:hidden text-xs font-bold uppercase tracking-wide px-2 py-1 rounded-md bg-secondary text-white">
               Business
             </span>
           </Link>
-          <div className="px-1 flex items-center gap-3">
-            {user ? (
-              <>
-                {isBusiness(user) && (
-                  <nav className="flex gap-3 text-sm md:text-base">
-                    {NAV.map(({ href, label }) => (
+
+          {user ? (
+            <div className="flex min-w-0 items-center gap-2 md:gap-4">
+              {isBusiness(user) && (
+                <nav aria-label="Business" className="flex items-center gap-1 rounded-full bg-gray-100 p-1">
+                  {NAV.map(({ href, label, icon: Icon, match }) => {
+                    const active = match(pathname);
+                    return (
                       <Link
                         key={href}
                         href={href}
-                        className={`hover:text-primary ${
-                          pathname === href ? "text-primary font-semibold" : "text-secondary"
+                        title={label}
+                        aria-current={active ? "page" : undefined}
+                        className={`flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold transition-colors ${
+                          active ? "bg-secondary text-white shadow" : "text-secondary hover:bg-white"
                         }`}
                       >
-                        {label}
+                        <Icon className="shrink-0" size={14} />
+                        <span className="max-lg:hidden">{label}</span>
                       </Link>
-                    ))}
-                  </nav>
-                )}
-                <span className="max-md:hidden text-secondary font-medium">{user.name}</span>
-                <button
-                  className="flex gap-2 items-center hover:text-primary transition-all duration-300 cursor-pointer"
-                  onClick={handleLogout}
+                    );
+                  })}
+                </nav>
+              )}
+              <div className="flex items-center gap-2 border-l pl-2 md:pl-4">
+                <span
+                  className="max-sm:hidden inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-extrabold text-primary"
+                  title={user.name}
                 >
-                  <span className="max-sm:hidden">Logout</span>
-                  <MdLogout />
+                  {initials(user.name ?? "")}
+                </span>
+                <span className="max-xl:hidden max-w-36 truncate text-sm font-semibold text-secondary">{user.name}</span>
+                <button
+                  type="button"
+                  className="flex items-center gap-1 rounded-full p-2 text-gray-500 hover:bg-gray-100 hover:text-primary transition-colors cursor-pointer"
+                  onClick={handleLogout}
+                  title="Logout"
+                >
+                  <MdLogout size={18} />
                 </button>
-              </>
-            ) : (
-              <>
-                <Link href="/business/login" className="btn btn-primary">
-                  Login
-                </Link>
-                <Link href="/business/register" className="btn btn-blue">
-                  Register
-                </Link>
-              </>
-            )}
-          </div>
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Link href="/business/login" className="btn btn-primary py-2">
+                Login
+              </Link>
+              <Link href="/business/register" className="btn btn-blue py-2 max-sm:hidden">
+                Register
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     </header>

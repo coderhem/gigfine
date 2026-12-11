@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSelector } from "react-redux";
 import { GIGFINE_PLAY_URL, RENTAL_PLAY_URL, RIDE_SHARING_APPS } from "@/app/seo";
 import GooglePlayBadge from "@/app/components/landing/googlePlayBadge";
 import AdminFooter from "./adminFooter";
@@ -30,9 +31,25 @@ const Footer = () => {
   const year = new Date().getFullYear();
   const pathname = usePathname() ?? "";
   const isRent = pathname.startsWith("/rent");
+  const loggedIn = !!useSelector((state: { auth: { user: unknown } }) => state.auth.user);
   // Admin: a one-line footer; the dashboard draws it itself, beside its fixed sidebar
   if (pathname.startsWith("/admin/dashboard")) return null;
   if (pathname.startsWith("/admin")) return <AdminFooter />;
+  // Business panel after login: one small line, not the public site footer
+  if (loggedIn && (pathname === "/business" || pathname.startsWith("/business/"))) {
+    return (
+      <footer className="border-t bg-white py-4">
+        <div className="container flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+          <span>© {year} GIGFINE Business</span>
+          <span className="flex gap-4">
+            <Link href="/contact-us" className="hover:text-primary">Help</Link>
+            <Link href="/privacy-policy" className="hover:text-primary">Privacy</Link>
+            <Link href="/terms-&-conditions" className="hover:text-primary">Terms</Link>
+          </span>
+        </div>
+      </footer>
+    );
+  }
   const links = isRent ? RENT_LINKS : LINKS;
   return (
     <footer className="bg-secondary text-white [&_p]:mb-0 pt-8 pb-5">
