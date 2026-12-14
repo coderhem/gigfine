@@ -46,6 +46,8 @@ export function goAfterLogin(
     return;
   }
 
+  // A garage's tracking link sent them to log in: back to that job (only /track pages)
+  const next = new URLSearchParams(window.location.search).get("next");
   toast.success("Login successful!");
-  router.push("/home");
+  router.push(next?.startsWith("/track/") ? next : "/home");
 }

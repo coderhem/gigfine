@@ -190,20 +190,33 @@ function rememberPrices(lines: Line[]) {
   }
 }
 
+// A walk-in vehicle's job card (garage jobs): the owner pays every line; saved through the job
+export type JobBillTarget = {
+  customer: string;
+  subtitle: string;
+  vehicle: string | null;
+  save: (bill: { lines: SaveLine[]; discount: number; vat: boolean; note: string; issue: boolean }) => Promise<unknown>;
+  deleteDraft: () => Promise<unknown>;
+};
+
+export type SaveLine = { partId?: number | null; name: string; kind: string; unit: string; quantity: number; unitPrice: number; payer: "COMPANY" | "RIDER" };
+
 export function BillEditor({
-  orderId,
-  companyName,
-  riders,
+  orderId = 0,
+  companyName = "",
+  riders = [],
   existing,
   onClose,
   onSaved,
+  job,
 }: {
-  orderId: number;
-  companyName: string;
-  riders: OrderRider[];
+  orderId?: number;
+  companyName?: string;
+  riders?: OrderRider[];
   existing: Bill | null;
   onClose: () => void;
   onSaved: () => void;
+  job?: JobBillTarget;
 }) {
   const [lines, setLines] = useState<Line[]>(() => (existing?.items ?? []).map(fromItem));
   const [discount, setDiscount] = useState(existing && existing.discount > 0 ? String(existing.discount) : "");
@@ -213,7 +226,7 @@ export function BillEditor({
   const [query, setQuery] = useState("");
   const [newItem, setNewItem] = useState<{ name: string; kind: "PART" | "SERVICE"; unit: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const vehicle = riders[0]?.vehicleType ?? null;
+  const vehicle = job ? job.vehicle : (riders[0]?.vehicleType ?? null);
   const sent = existing != null && existing.status !== "DRAFT";
 
   useEffect(() => {
@@ -232,7 +245,7 @@ export function BillEditor({
     const last = lastPrice(p.name);
     setLines((ls) => [
       ...ls,
-      { key: ++lineKey, partId: p.id, name: p.name, kind: p.kind, unit: p.unit, qty: "1", price: last?.price ?? "", payer: last?.payer ?? "COMPANY" },
+      { key: ++lineKey, partId: p.id, name: p.name, kind: p.kind, unit: p.unit, qty: "1", price: last?.price ?? "", payer: job ? "RIDER" : (last?.payer ?? "COMPANY") },
     ]);
     setQuery("");
   };
@@ -280,10 +293,11 @@ export function BillEditor({
       toast.error(problem);
       return;
     }
-    if (issue && !sent && !confirm(`Send the bill${riders.length > 1 ? ` to ${plural(riders.length, "rider")}` : ""}? The rider${riders.length > 1 ? "s are" : " is"} marked completed.`)) return;
+    if (issue && !sent && job && !confirm(`Send the bill to ${job.customer}? Total ${formatRs(totals.total)}.`)) return;
+    if (issue && !sent && !job && !confirm(`Send the bill${riders.length > 1 ? ` to ${plural(riders.length, "rider")}` : ""}? The rider${riders.length > 1 ? "s are" : " is"} marked completed.`)) return;
     setBusy(true);
     try {
-      await saveBill(orderId, riders.map((r) => r.id), {
+      await (job ? job.save : (b: Parameters<JobBillTarget["save"]>[0]) => saveBill(orderId, riders.map((r) => r.id), b))({
         lines: parsed.map((x) => ({
           partId: x.line.partId,
           name: x.line.name,
@@ -291,7 +305,7 @@ export function BillEditor({
           unit: x.line.unit,
           quantity: x.q!,
           unitPrice: x.p!,
-          payer: x.line.payer,
+          payer: job ? "RIDER" : x.line.payer,
         })),
         discount: discountPaisa ?? 0,
         vat,
@@ -299,7 +313,7 @@ export function BillEditor({
         issue,
       });
       rememberPrices(lines);
-      toast.success(issue ? (sent ? "Changes sent." : "Bill sent. The company is told.") : "Draft saved.");
+      toast.success(issue ? (sent ? "Changes sent." : job ? "Bill sent. The owner is told." : "Bill sent. The company is told.") : "Draft saved.");
       onSaved();
     } catch (err) {
       toast.error(apiErrorMessage(err, "Could not save the bill"));
@@ -312,7 +326,8 @@ export function BillEditor({
     if (!existing || !confirm("Delete this draft?")) return;
     setBusy(true);
     try {
-      await deleteBillDraft(orderId, existing.orderRiderId);
+      if (job) await job.deleteDraft();
+      else await deleteBillDraft(orderId, existing.orderRiderId);
       toast.success("Draft deleted.");
       onSaved();
     } catch (err) {
@@ -323,7 +338,8 @@ export function BillEditor({
   };
 
   return (
-    <Modal wide onClose={onClose} title={riders.length === 1 ? `Bill · ${riders[0].riderName}` : `Same bill for ${plural(riders.length, "rider")}`}>
+    <Modal wide onClose={onClose} title={job ? `Bill · ${job.customer}` : riders.length === 1 ? `Bill · ${riders[0].riderName}` : `Same bill for ${plural(riders.length, "rider")}`}>
+      {job && <p className="-mt-2 mb-3 text-sm text-gray-500">{job.subtitle}</p>}
       {riders.length > 1 && (
         <p className="-mt-2 mb-3 text-sm text-gray-500">{riders.map((r) => r.riderName).join(", ")}</p>
       )}
@@ -400,7 +416,7 @@ export function BillEditor({
               <th className="py-2 pr-2">Item</th>
               <th className="py-2 pr-2">Qty</th>
               <th className="py-2 pr-2">Price (Rs)</th>
-              <th className="py-2 pr-2">Paid by</th>
+              {!job && <th className="py-2 pr-2">Paid by</th>}
               <th className="py-2 pr-2 text-right">Amount</th>
               <th />
             </tr>
@@ -425,12 +441,14 @@ export function BillEditor({
                   <input className={`form-control w-28 py-1! ${p == null && l.price.trim() ? "border-red-400!" : ""}`} inputMode="decimal" placeholder="0"
                     value={l.price} onChange={(e) => update(l.key, { price: e.target.value })} />
                 </td>
-                <td className="py-2 pr-2">
-                  <select className="form-control py-1!" value={l.payer} onChange={(e) => update(l.key, { payer: e.target.value as "COMPANY" | "RIDER" })}>
-                    <option value="COMPANY">{companyName}</option>
-                    <option value="RIDER">Rider</option>
-                  </select>
-                </td>
+                {!job && (
+                  <td className="py-2 pr-2">
+                    <select className="form-control py-1!" value={l.payer} onChange={(e) => update(l.key, { payer: e.target.value as "COMPANY" | "RIDER" })}>
+                      <option value="COMPANY">{companyName}</option>
+                      <option value="RIDER">Rider</option>
+                    </select>
+                  </td>
+                )}
                 <td className="py-2 pr-2 text-right font-bold">{formatRs(amount)}</td>
                 <td className="py-2 text-right">
                   <button type="button" className="p-2 text-gray-400 hover:text-red-600 cursor-pointer" title="Remove"
@@ -464,8 +482,8 @@ export function BillEditor({
           {totals.discount > 0 && <Row label="Discount" value={formatRs(-totals.discount)} />}
           {vat && <Row label={`VAT ${VAT_PERCENT}%`} value={formatRs(totals.vat)} />}
           <Row label="Total" value={formatRs(totals.total)} bold />
-          <Row label={`${companyName} pays`} value={formatRs(totals.company)} />
-          <Row label="Rider pays" value={formatRs(totals.rider)} />
+          {!job && <Row label={`${companyName} pays`} value={formatRs(totals.company)} />}
+          {!job && <Row label="Rider pays" value={formatRs(totals.rider)} />}
           {riders.length > 1 && (
             <div className="mt-2 border-t pt-2 text-xs text-gray-500">
               All {riders.length} riders together: {formatRs(totals.total * riders.length)}

@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { MdLogout, MdMenu, MdMenuOpen } from "react-icons/md";
-import { FaBell, FaBriefcase, FaClipboardList, FaFileInvoice, FaFlag } from "react-icons/fa";
+import { FaBell, FaBriefcase, FaChartLine, FaClipboardList, FaFileInvoice, FaFlag, FaWrench } from "react-icons/fa";
 import type { IconType } from "react-icons";
 import { logout } from "@/redux/auth/authSlice";
 import { isBusiness } from "@/api/business";
@@ -38,6 +38,9 @@ const NAV: { href: string; label: string; icon: IconType; match: (p: string) => 
     icon: FaClipboardList,
     match: (p) => p.startsWith("/business/orders") && !p.startsWith("/business/orders/statement"),
   },
+  // Garages: walk-in job cards + income (other types see a short note there)
+  { href: "/business/jobs", label: "Job cards", icon: FaWrench, match: (p) => p.startsWith("/business/jobs") },
+  { href: "/business/income", label: "Income", icon: FaChartLine, match: (p) => p.startsWith("/business/income") },
   { href: "/business/orders/statement", label: "Bills statement", icon: FaFileInvoice, match: (p) => p.startsWith("/business/orders/statement") },
   { href: "/business/notifications", label: "Notifications", icon: FaBell, match: (p) => p.startsWith("/business/notifications") },
 ];

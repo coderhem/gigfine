@@ -53,9 +53,11 @@ const RegisterForm = ({
       toast.success("Registered successfully!");
       setAnimateMessage(true);
 
+      // Came from a garage's tracking link: log in next, then back to that job
+      const next = new URLSearchParams(window.location.search).get("next");
       setTimeout(() => {
-        router.push("/");
-      }, 4000);
+        router.push(next?.startsWith("/track/") ? `/login?next=${encodeURIComponent(next)}` : "/");
+      }, next?.startsWith("/track/") ? 1500 : 4000);
     } catch (err: any) {
       toast.error(typeof err === "string" ? err : "Registration failed");
     } finally {
