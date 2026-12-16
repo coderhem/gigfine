@@ -1,15 +1,16 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { MdLogout, MdMenu, MdMenuOpen } from "react-icons/md";
-import { FaBell, FaBriefcase, FaChartLine, FaClipboardList, FaFileInvoice, FaFlag, FaWrench } from "react-icons/fa";
+import { FaAt, FaBell, FaBriefcase, FaChartLine, FaClipboardList, FaFileInvoice, FaFlag, FaWrench } from "react-icons/fa";
 import type { IconType } from "react-icons";
 import { logout } from "@/redux/auth/authSlice";
 import { isBusiness } from "@/api/business";
 import { initials } from "@/app/business/orders/_components/orderUi";
 import { clearBusinessSession } from "./businessSession";
+import { getUnseenMentions } from "@/api/mentions";
 
 // Business panel after login (business.gigfine.com): a sidebar with the menu and logout, like the
 // admin panel (see reference.md). The public header / footer are hidden while it shows.
@@ -31,6 +32,8 @@ export function useBusinessShell() {
 // `match` decides which item is lit (sub-pages light their item too)
 const NAV: { href: string; label: string; icon: IconType; match: (p: string) => boolean }[] = [
   { href: "/business", label: "Reports", icon: FaFlag, match: (p) => p === "/business" || p.startsWith("/business/reports") },
+  // Home posts / comments that name the business (badge = unseen, see useUnseenMentions)
+  { href: "/business/mentions", label: "Mentions", icon: FaAt, match: (p) => p.startsWith("/business/mentions") },
   // Ride-sharing companies and garages (other types see a short note there)
   {
     href: "/business/orders",
@@ -44,6 +47,29 @@ const NAV: { href: string; label: string; icon: IconType; match: (p: string) => 
   { href: "/business/orders/statement", label: "Bills statement", icon: FaFileInvoice, match: (p) => p.startsWith("/business/orders/statement") },
   { href: "/business/notifications", label: "Notifications", icon: FaBell, match: (p) => p.startsWith("/business/notifications") },
 ];
+
+// The Mentions page fires this after marking everything seen, so the badge goes to 0 at once
+export const MENTIONS_CHANGED = "business-mentions";
+
+// Unseen mentions for the sidebar badge: read when the page changes and on MENTIONS_CHANGED
+function useUnseenMentions(enabled: boolean, pathname: string) {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!enabled) return;
+    let alive = true;
+    const read = () =>
+      getUnseenMentions()
+        .then((n) => alive && setCount(n))
+        .catch(() => {});
+    read();
+    window.addEventListener(MENTIONS_CHANGED, read);
+    return () => {
+      alive = false;
+      window.removeEventListener(MENTIONS_CHANGED, read);
+    };
+  }, [enabled, pathname]);
+  return count;
+}
 
 // Sidebar: "collapsed" (icons only) / "expanded", saved in localStorage. null = automatic:
 // icons only below lg, full width from lg. Same behaviour as the admin dashboard.
@@ -75,6 +101,7 @@ export default function BusinessShell({ children }: { children: React.ReactNode 
   const router = useRouter();
   const dispatch = useDispatch();
   const pref = useSyncExternalStore(subscribeSidebar, readSidebar, () => null);
+  const unseenMentions = useUnseenMentions(show, pathname);
 
   if (!show) return <>{children}</>;
 
@@ -137,7 +164,14 @@ export default function BusinessShell({ children }: { children: React.ReactNode 
                   on ? "bg-secondary text-white shadow-md shadow-secondary/25 font-semibold" : "text-gray-700 hover:bg-gray-100 hover:text-secondary"
                 }`}
               >
-                <Icon className="shrink-0" size={15} />
+                <span className="relative shrink-0">
+                  <Icon size={15} />
+                  {href === "/business/mentions" && unseenMentions > 0 && (
+                    <span className="absolute -top-2 -right-2.5 min-w-4 h-4 px-1 rounded-full bg-red-600 text-white text-[10px] font-bold leading-4 text-center">
+                      {unseenMentions > 99 ? "99+" : unseenMentions}
+                    </span>
+                  )}
+                </span>
                 <span className={`${sb.label} truncate`}>{label}</span>
               </Link>
             );
