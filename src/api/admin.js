@@ -98,6 +98,11 @@ export const searchRidersAdmin = async (opts = {}) =>
 export const deleteUser = async (id) =>
   (await adminApi.delete(`/api/v1/users/${id}`)).data;
 
+// Change a user's name / email / mobile directly (no OTP / mail). Any of { name, email, mobile };
+// a missing field keeps its value. 409 = taken by another account. Returns the user.
+export const adminUpdateUser = async (id, data) =>
+  (await adminApi.put(`/api/v1/users/${id}/admin`, data)).data;
+
 // ---------- Reports ----------
 
 // filters: { userId, status, mode, from, to } — from/to as "YYYY-MM-DD",

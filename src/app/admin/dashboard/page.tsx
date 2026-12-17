@@ -24,7 +24,7 @@ import ReportAttachments from "@/app/components/reportAttachments";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { FaCheckCircle, FaHourglassHalf, FaBell, FaBiking, FaBuilding, FaClipboardList, FaCogs, FaHandshake, FaHome, FaTags, FaTools, FaTrashAlt, FaUser, FaUserShield } from "react-icons/fa";
-import { MdLogout, MdMenu, MdMenuOpen, MdOutlineReportProblem, MdVerified } from "react-icons/md";
+import { MdEdit, MdLogout, MdMenu, MdMenuOpen, MdOutlineReportProblem, MdVerified } from "react-icons/md";
 import LoadingSvg from "../../components/loader/loadingSvg";
 import DeleteBtn from "../../components/crudOperationBtns/deleteBtn";
 import toast from "react-hot-toast";
@@ -41,6 +41,7 @@ import RoleManagement from "../components/roleManagement";
 import GarageHelp from "../components/garageHelp";
 import AccountDeletion from "../components/accountDeletion";
 import VerifiedUsers, { VerifyUserModal } from "../components/verifiedUsers";
+import EditUserModal, { type EditableUser } from "../components/editUserModal";
 import NotificationManager, { type NotificationApi } from "@/app/components/notificationManager";
 import RentalReview from "../components/rentalReview";
 
@@ -181,6 +182,7 @@ export default function Dashboard() {
   const [reporters, setReporters] = useState<any[]>([]);
   // Blue tick form opened from a rider / passenger row
   const [verifying, setVerifying] = useState<{ userId: number; name: string } | null>(null);
+  const [editing, setEditing] = useState<EditableUser | null>(null);
   const [reportsLoading, setReportsLoading] = useState(true);
   // Approved businesses a report can be forwarded to
   const [approvedBusinesses, setApprovedBusinesses] = useState<any[]>([]);
@@ -577,6 +579,14 @@ export default function Dashboard() {
                               </td>
                               <td className="p-2 lg:p-3">
                                 <div className="flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    title="Edit name / phone / email"
+                                    className="text-xl text-secondary hover:opacity-70 cursor-pointer"
+                                    onClick={() => setEditing({ userId: item.userId, name: item.name, email: item.email, mobile: item.mobile })}
+                                  >
+                                    <MdEdit />
+                                  </button>
                                   <DeleteBtn
                                     deleteIcon
                                     onConfirm={() => handleDeleteUser(item.userId)}
@@ -637,6 +647,14 @@ export default function Dashboard() {
                               </td>
                               <td className="p-2 lg:p-3">
                                 <div className="flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    title="Edit name / phone / email"
+                                    className="text-xl text-secondary hover:opacity-70 cursor-pointer"
+                                    onClick={() => setEditing({ userId: item.userId, name: item.name, email: item.email, mobile: item.mobile })}
+                                  >
+                                    <MdEdit />
+                                  </button>
                                   <DeleteBtn
                                     deleteIcon
                                     onConfirm={() => handleDeleteUser(item.userId)}
@@ -1017,6 +1035,17 @@ export default function Dashboard() {
 
         {activeMenu === "verified" && <VerifiedUsers />}
         </div>
+
+        {editing && (
+          <EditUserModal
+            user={editing}
+            onClose={() => setEditing(null)}
+            onSaved={() => {
+              setEditing(null);
+              setListReload((n) => n + 1);
+            }}
+          />
+        )}
 
         {verifying && (
           <VerifyUserModal
