@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FaGooglePlay } from "react-icons/fa";
-import { authorName, getSharedPost, PLAY_URL, plainText, postPhotoUrl, serviceLabel, shortText } from "./postData";
+import { authorName, getSharedPost, PLAY_URL, plainText, postImages, postPhotoUrl, serviceLabel, shortText } from "./postData";
 
 // The page a shared post links to (gigfine.com/p/<id>, 2026-12-17): the app's Share → "Share link"
 // sends this URL. Facebook / WhatsApp / Messenger read its title, text and image (opengraph-image.tsx:
@@ -19,7 +19,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: `/p/${post.id}` },
-    openGraph: { type: "article", title, description, url: `/p/${post.id}` },
+    openGraph: {
+      type: "article", title, description, url: `/p/${post.id}`,
+      // A video post: apps that play og:video can play it in the preview
+      ...(post.video ? { videos: [{ url: post.video.url, type: post.video.url.endsWith(".webm") ? "video/webm" : post.video.url.endsWith(".mov") ? "video/quicktime" : "video/mp4", width: post.video.width || undefined, height: post.video.height || undefined }] } : {}),
+    },
     twitter: { card: "summary_large_image", title, description },
   };
 }
@@ -30,6 +34,8 @@ export default async function SharedPostPage({ params }: Props) {
   const text = plainText(post.text);
   const service = serviceLabel(post);
   const a = post.verifiedAuthor;
+  const images = postImages(post);
+  const video = post.video;
   return (
     <section className="py-10 md:py-14 bg-gray-50 min-h-[70vh]">
       <div className="container max-w-2xl!">
@@ -54,9 +60,27 @@ export default async function SharedPostPage({ params }: Props) {
             </div>
           )}
           {text && <p className="mt-4 mb-0 whitespace-pre-line text-[17px] leading-relaxed text-gray-800">{text}</p>}
-          {post.image && (
+          {images.length === 1 && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={postPhotoUrl(post.image)} alt="Photo in the post" className="mt-4 w-full rounded-xl border object-contain max-h-[520px]" />
+            <img src={postPhotoUrl(images[0])} alt="Photo in the post" className="mt-4 w-full rounded-xl border object-contain max-h-[520px]" />
+          )}
+          {images.length > 1 && (
+            // Several photos (up to 10): a grid, each opens full size
+            <div className={`mt-4 grid gap-1.5 ${images.length === 2 || images.length === 4 ? "grid-cols-2" : "grid-cols-3"}`}>
+              {images.map((f, i) => (
+                <a key={f} href={postPhotoUrl(f)} target="_blank" rel="noopener" className="block overflow-hidden rounded-lg border bg-gray-100">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={postPhotoUrl(f)} alt={`Photo ${i + 1} of ${images.length}`} loading="lazy" className="aspect-square w-full object-cover" />
+                </a>
+              ))}
+            </div>
+          )}
+          {video && (
+            // From video.gigfine.com (Cloudflare R2 + CDN); the browser asks for byte ranges, so seeking works
+            <video controls playsInline preload="metadata" src={video.url} poster={video.thumbUrl ?? undefined}
+              className="mt-4 w-full max-h-[640px] rounded-xl bg-black">
+              Your browser cannot play this video.
+            </video>
           )}
           {post.voice && <audio controls preload="none" src={postPhotoUrl(post.voice)} className="mt-4 w-full" />}
           <div className="mt-4 border-t pt-3 text-sm text-gray-500">

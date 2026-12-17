@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { authorName, getSharedPost, plainText, postPhotoUrl, serviceLabel } from "./postData";
+import { authorName, getSharedPost, plainText, previewPhotoUrl, serviceLabel } from "./postData";
 
 // Link preview of a shared post (Facebook, WhatsApp, Messenger…): the post on a GIGFINE card.
 // The built-in font has Latin letters only, so text in Nepali (Devanagari) is not drawn on the card
@@ -14,7 +14,7 @@ export default async function PostOgImage({ params }: { params: Promise<{ id: st
   const post = await getSharedPost((await params).id);
   const raw = plainText(post?.text);
   const text = raw && latinOnly(raw) ? (raw.length > 180 ? `${raw.slice(0, 179)}…` : raw) : null;
-  const photo = post?.image ? postPhotoUrl(post.image) : null;
+  const photo = post ? previewPhotoUrl(post) : null;
   const tags = post ? [post.company, serviceLabel(post)].filter(Boolean) as string[] : [];
 
   return new ImageResponse(
@@ -40,8 +40,16 @@ export default async function PostOgImage({ params }: { params: Promise<{ id: st
           </div>
         </div>
         {photo && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo} alt="" width={460} height={630} style={{ width: 460, height: 630, objectFit: "cover" }} />
+          <div style={{ display: "flex", position: "relative", width: 460, height: 630 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photo} alt="" width={460} height={630} style={{ width: 460, height: 630, objectFit: "cover" }} />
+            {post?.video && (
+              // A video post: a play button on its poster frame
+              <div style={{ position: "absolute", left: 170, top: 255, width: 120, height: 120, borderRadius: 60, background: "rgba(0,0,0,0.55)", border: "4px solid white", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div style={{ width: 0, height: 0, marginLeft: 12, borderTop: "28px solid transparent", borderBottom: "28px solid transparent", borderLeft: "44px solid white" }} />
+              </div>
+            )}
+          </div>
         )}
       </div>
     ),
