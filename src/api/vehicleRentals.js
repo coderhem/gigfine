@@ -49,6 +49,14 @@ export const PAY_METHODS = ["CASH", "BANK", "ESEWA", "KHALTI", "FONEPAY", "OTHER
 export const PAY_METHOD_LABEL = { CASH: "Cash", BANK: "Bank", ESEWA: "eSewa", KHALTI: "Khalti", FONEPAY: "Fonepay", OTHER: "Other" };
 
 // "45 min", "5 h", "3 days"
+// "2022" → 2022 when it is a sensible model year (1950 to next year), else null
+export function modelYearOf(text) {
+  const y = Number(String(text ?? "").trim());
+  if (!String(text ?? "").trim() || !Number.isInteger(y) || y < 1950 || y > new Date().getFullYear() + 1) return null;
+  return y;
+}
+export const YEAR_ERROR = () => `Model year must be 1950 to ${new Date().getFullYear() + 1}.`;
+
 export function lateText(minutes) {
   if (minutes < 60) return `${minutes} min`;
   const h = Math.floor(minutes / 60);

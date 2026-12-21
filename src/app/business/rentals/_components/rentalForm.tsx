@@ -7,6 +7,7 @@ import {
   DOC_KIND_LABEL,
   getMyListings,
   lookupRentalCustomer,
+  modelYearOf,
   PAY_METHOD_LABEL,
   PAY_METHODS,
   RATE_UNIT_LABEL,
@@ -14,6 +15,7 @@ import {
   RATE_UNITS,
   RENTAL_VEHICLE_LABEL,
   toLocalInput,
+  YEAR_ERROR,
 } from "@/api/vehicleRentals";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
@@ -66,6 +68,7 @@ export function RentalForm({
   const [brand, setBrand] = useState(rental?.brand ?? "");
   const [model, setModel] = useState(rental?.model ?? "");
   const [cc, setCc] = useState(rental?.cc != null ? String(rental.cc) : "");
+  const [year, setYear] = useState(rental?.modelYear != null ? String(rental.modelYear) : "");
   const [color, setColor] = useState(rental?.color ?? "");
   const [startKm, setStartKm] = useState(rental?.startKm != null ? String(rental.startKm) : "");
   const [vehicleNote, setVehicleNote] = useState(rental?.vehicleNote ?? "");
@@ -149,6 +152,7 @@ export function RentalForm({
     setBrand(l.brand ?? "");
     setModel(l.model);
     setCc(l.cc != null ? String(l.cc) : "");
+    setYear(l.modelYear != null ? String(l.modelYear) : "");
     let u = unit;
     if (priceOf(l, u) == null) u = RATE_UNITS.find((x) => priceOf(l, x) != null) ?? u;
     setUnit(u);
@@ -168,7 +172,8 @@ export function RentalForm({
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!plate.trim()) return toast.error("Enter the vehicle number.");
-    if (!listingId && !model.trim() && !brand.trim()) return toast.error("Pick a vehicle from the price list or type the model.");
+    if (!listingId && !model.trim() && !brand.trim()) return toast.error("Pick a vehicle from the price list or type the type (e.g. Pulsar).");
+    if (year.trim() && modelYearOf(year) == null) return toast.error(YEAR_ERROR());
     if (!okPhone(phone)) return toast.error("Enter the customer's mobile number (98XXXXXXXX).");
     if (!name.trim()) return toast.error("Enter the customer's name.");
     if (gPhone.trim() && !okPhone(gPhone)) return toast.error("Guarantor phone must be a 10-digit mobile number.");
@@ -185,6 +190,7 @@ export function RentalForm({
         brand: text(brand),
         model: text(model),
         cc: cc.trim() ? Number(cc) : null,
+        modelYear: modelYearOf(year),
         plateNo: plate.trim(),
         color: text(color),
         startKm: startKm.trim() ? Number(startKm) : null,
@@ -245,11 +251,14 @@ export function RentalForm({
           <Field label="Brand">
             <input className={input} placeholder="Bajaj" value={brand} onChange={(e) => setBrand(e.target.value)} />
           </Field>
-          <Field label="Model">
+          <Field label="Type">
             <input className={input} placeholder="Pulsar" value={model} onChange={(e) => setModel(e.target.value)} />
           </Field>
           <Field label="cc">
             <input className={input} inputMode="numeric" placeholder="220" value={cc} onChange={(e) => setCc(e.target.value)} />
+          </Field>
+          <Field label="Model (year)">
+            <input className={input} inputMode="numeric" placeholder="2022" value={year} onChange={(e) => setYear(e.target.value)} />
           </Field>
           <Field label="Colour">
             <input className={input} value={color} onChange={(e) => setColor(e.target.value)} />
@@ -257,7 +266,7 @@ export function RentalForm({
           <Field label="Km now (meter)">
             <input className={input} inputMode="numeric" value={startKm} onChange={(e) => setStartKm(e.target.value)} />
           </Field>
-          <div className="md:col-span-2">
+          <div>
             <Field label="Condition">
               <input className={input} placeholder="Fuel, scratches, helmet given…" value={vehicleNote} onChange={(e) => setVehicleNote(e.target.value)} />
             </Field>

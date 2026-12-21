@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FaKey, FaSearch, FaTags } from "react-icons/fa";
-import { gradient, StatTile, useOrderBusiness } from "../orders/_components/orderUi";
+import { gradient, rentalsOn, StatTile, useOrderBusiness } from "../orders/_components/orderUi";
 import { RentalCard, type Rental, type Summary } from "./_components/rentalUi";
 import { ReturnModal } from "./_components/returnModal";
 
@@ -31,7 +31,8 @@ const SORTS: [string, string][] = [
 // Garage: the day's board of rented vehicles. Late red → today amber → tomorrow yellow → later green;
 // Returned marks one complete. Search, sort, chips with counts, money still to get.
 export default function BusinessRentals() {
-  const { user, business, view, loading } = useOrderBusiness();
+  const { user, business, loading } = useOrderBusiness();
+  const on = rentalsOn(business);
   const [filter, setFilter] = useState("OUT");
   const [sort, setSort] = useState("DUE");
   const [q, setQ] = useState("");
@@ -51,21 +52,21 @@ export default function BusinessRentals() {
   }, [filter, query, sort]);
 
   useEffect(() => {
-    if (view !== "garage") return;
+    if (!on) return;
     load();
     // colours move with the clock: refresh every 5 minutes while open
     const t = setInterval(load, 5 * 60 * 1000);
     return () => clearInterval(t);
-  }, [view, load]);
+  }, [on, load]);
 
   if (loading || !user) return <LoadingSvg className="absolute left-1/2 top-1/2 -translate-1/2 size-20" />;
-  if (view !== "garage") {
+  if (!on) {
     return (
       <section className="py-16">
         <div className="container max-w-xl text-center">
           <h2 className="h3">Vehicle rentals</h2>
           <p className="text-gray-500">
-            Rentals are for garages. Your business type is <b>{business?.type ?? "not set"}</b>. Ask GIGFINE to set it.
+            Vehicle rentals are not turned on for your business. Ask GIGFINE to turn them on.
           </p>
         </div>
       </section>

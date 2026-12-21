@@ -8,17 +8,17 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { FaArrowLeft } from "react-icons/fa";
-import { gradient, useOrderBusiness } from "../../orders/_components/orderUi";
+import { gradient, rentalsOn, useOrderBusiness } from "../../orders/_components/orderUi";
 import { RentalForm, type PendingDoc } from "../_components/rentalForm";
 
 // Rent out a vehicle: the rental number is made by the server (R-0001, R-0002… per garage)
 export default function NewRental() {
-  const { user, view, loading } = useOrderBusiness();
+  const { user, business, loading } = useOrderBusiness();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
   if (loading || !user) return <LoadingSvg className="absolute left-1/2 top-1/2 -translate-1/2 size-20" />;
-  if (view !== "garage") return <p className="py-16 text-center text-gray-500">Rentals are for garages.</p>;
+  if (!rentalsOn(business)) return <p className="py-16 text-center text-gray-500">Vehicle rentals are not turned on for your business. Ask GIGFINE to turn them on.</p>;
 
   const save = async (body: Record<string, unknown>, docs: PendingDoc[]) => {
     setBusy(true);

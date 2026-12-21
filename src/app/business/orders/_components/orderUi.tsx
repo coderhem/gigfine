@@ -104,7 +104,12 @@ export type ParsedList = {
 
 export type RiderMatch = { found: boolean; riderName?: string; riderPhone?: string; vehicleNo?: string | null };
 
-export type Business = { id: number; type?: string | null };
+export type Business = { id: number; type?: string | null; rentalsEnabled?: boolean };
+
+// Vehicle rentals on for this business (admin switch; garages by default). Older backends without
+// the field: garages only.
+export const rentalsOn = (b?: Business | null) =>
+  typeof b?.rentalsEnabled === "boolean" ? b.rentalsEnabled : b?.type === "GARAGE";
 type Auth = { auth: { user: { userId: number; name: string } | null } };
 
 export type OrderView = "ride" | "garage";

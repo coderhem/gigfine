@@ -2,20 +2,21 @@
 
 import { apiErrorMessage } from "@/api/config";
 import { formatRs, paisaOf } from "@/api/serviceBills";
-import { deleteListing, getMyListings, RENTAL_VEHICLE_LABEL, saveListing } from "@/api/vehicleRentals";
+import { deleteListing, getMyListings, modelYearOf, RENTAL_VEHICLE_LABEL, saveListing, YEAR_ERROR } from "@/api/vehicleRentals";
 import LoadingSvg from "@/app/components/loader/loadingSvg";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FaArrowLeft, FaPlus } from "react-icons/fa";
-import { gradient, useOrderBusiness } from "../../orders/_components/orderUi";
+import { gradient, rentalsOn, useOrderBusiness } from "../../orders/_components/orderUi";
 import { Chip, Field, Prices, type Listing } from "../_components/rentalUi";
 import { Modal } from "../_components/returnModal";
 
 // Garage: the rental price list everyone sees (app: Garage tab → "Rent a bike or car", with the
-// garage's map link). One row per model with price per hour / day / week / month.
+// garage's map link). One row per type (API field `model`, e.g. Pulsar) + model year (2022) with price per hour / day / week / month.
 export default function RentalPrices() {
-  const { user, view, loading } = useOrderBusiness();
+  const { user, business, loading } = useOrderBusiness();
+  const on = rentalsOn(business);
   const [list, setList] = useState<Listing[] | null>(null);
   const [editing, setEditing] = useState<Listing | "new" | null>(null);
 
@@ -26,11 +27,11 @@ export default function RentalPrices() {
   }, []);
 
   useEffect(() => {
-    if (view === "garage") load();
-  }, [view, load]);
+    if (on) load();
+  }, [on, load]);
 
   if (loading || !user) return <LoadingSvg className="absolute left-1/2 top-1/2 -translate-1/2 size-20" />;
-  if (view !== "garage") return <p className="py-16 text-center text-gray-500">Rentals are for garages.</p>;
+  if (!on) return <p className="py-16 text-center text-gray-500">Vehicle rentals are not turned on for your business. Ask GIGFINE to turn them on.</p>;
 
   return (
     <section className="pb-12">
@@ -124,6 +125,7 @@ function ListingModal({ listing, onClose, onSaved }: { listing?: Listing; onClos
   const [brand, setBrand] = useState(listing?.brand ?? "");
   const [model, setModel] = useState(listing?.model ?? "");
   const [cc, setCc] = useState(s(listing?.cc));
+  const [year, setYear] = useState(s(listing?.modelYear));
   const [hour, setHour] = useState(s(listing?.perHour));
   const [day, setDay] = useState(s(listing?.perDay));
   const [week, setWeek] = useState(s(listing?.perWeek));
@@ -136,7 +138,8 @@ function ListingModal({ listing, onClose, onSaved }: { listing?: Listing; onClos
 
   const num = (v: string) => (v.trim() ? Number(v) : null);
   const save = async () => {
-    if (!model.trim()) return toast.error("Enter the model (e.g. Pulsar).");
+    if (!model.trim()) return toast.error("Enter the type (e.g. Pulsar).");
+    if (year.trim() && modelYearOf(year) == null) return toast.error(YEAR_ERROR());
     if (![hour, day, week, month].some((v) => Number(v) > 0)) return toast.error("Give at least one price.");
     for (const v of [hour, day, week, month, deposit]) if (v.trim() && !(Number(v) >= 0)) return toast.error("Check the prices.");
     setBusy(true);
@@ -146,6 +149,7 @@ function ListingModal({ listing, onClose, onSaved }: { listing?: Listing; onClos
         brand: brand.trim() || null,
         model: model.trim(),
         cc: num(cc),
+        modelYear: modelYearOf(year),
         perHour: num(hour),
         perDay: num(day),
         perWeek: num(week),
@@ -173,15 +177,18 @@ function ListingModal({ listing, onClose, onSaved }: { listing?: Listing; onClos
           </Chip>
         ))}
       </div>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Field label="Brand">
           <input className={input} placeholder="Bajaj" value={brand} onChange={(e) => setBrand(e.target.value)} />
         </Field>
-        <Field label="Model *">
+        <Field label="Type *">
           <input className={input} placeholder="Pulsar" value={model} onChange={(e) => setModel(e.target.value)} />
         </Field>
         <Field label="cc">
           <input className={input} inputMode="numeric" placeholder="220" value={cc} onChange={(e) => setCc(e.target.value)} />
+        </Field>
+        <Field label="Model (year)">
+          <input className={input} inputMode="numeric" placeholder="2022" value={year} onChange={(e) => setYear(e.target.value)} />
         </Field>
       </div>
       <p className="mt-4 mb-2 text-sm font-bold">Prices (Rs) — fill the ones you offer</p>

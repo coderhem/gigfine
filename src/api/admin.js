@@ -161,6 +161,15 @@ export const updateBusinessLocation = async (userId, latitude, longitude) =>
 export const updateBusinessType = async (userId, type) =>
   (await adminApi.put(`/api/v1/businesses/${userId}/type`, { type })).data;
 
+// Vehicle rentals on / off for one business (any type). enabled true | false; null = default
+// (garages on, other types off). Returns { businessId, rentalsEnabled, rentalsSetting }.
+export const updateBusinessRentals = async (businessId, enabled) =>
+  (
+    await adminApi.put(`/api/v1/vehicle-rentals/admin/businesses/${businessId}`, null, {
+      params: enabled == null ? {} : { enabled },
+    })
+  ).data;
+
 // categoryIds: ids from getCategories(type); [] clears them. Each must fit the business type.
 export const updateBusinessCategories = async (userId, categoryIds) =>
   (await adminApi.put(`/api/v1/businesses/${userId}/categories`, { categoryIds })).data;

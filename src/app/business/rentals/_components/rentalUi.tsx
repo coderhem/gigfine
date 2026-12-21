@@ -9,8 +9,9 @@ export type Listing = {
   id: number;
   vehicleType: string;
   brand?: string | null;
-  model: string;
+  model: string; // the type name, shown as "Type" (Pulsar)
   cc?: number | null;
+  modelYear?: number | null; // 2022
   title: string;
   perHour?: number | null;
   perDay?: number | null;
@@ -34,6 +35,7 @@ export type Rental = {
   brand?: string | null;
   model?: string | null;
   cc?: number | null;
+  modelYear?: number | null;
   vehicle: string;
   plateNo: string;
   color?: string | null;

@@ -7,6 +7,7 @@ import {
   updateBusinessCategories,
   updateBusinessLocation,
   updateBusinessStatus,
+  updateBusinessRentals,
   updateBusinessType,
 } from "@/api/admin";
 import { BUSINESS_STATUS_LABEL, BUSINESS_TYPE_LABEL } from "@/api/business";
@@ -137,6 +138,19 @@ export default function BusinessSection() {
       toast.success(type ? `Type set to ${TYPE_LABEL[type]}.` : "Type cleared.");
     } catch (err) {
       toast.error(apiErrorMessage(err, "Failed to update type"));
+    }
+  };
+
+  // Vehicle rentals switch: "" = default (garages on, others off), "on", "off"
+  const handleRentals = async (b: { id: number; userId: number; businessName?: string }, value: string) => {
+    try {
+      const s = await updateBusinessRentals(b.id, value === "" ? null : value === "on");
+      setBusinesses((prev) =>
+        prev.map((x) => (x.id === b.id ? { ...x, rentalsEnabled: s.rentalsEnabled, rentalsSetting: s.rentalsSetting } : x)),
+      );
+      toast.success(`Vehicle rentals ${s.rentalsEnabled ? "on" : "off"} for ${b.businessName ?? "this business"}.`);
+    } catch (err) {
+      toast.error(apiErrorMessage(err, "Failed to change rentals"));
     }
   };
 
@@ -358,6 +372,22 @@ export default function BusinessSection() {
                             </option>
                           ))}
                         </select>
+                        {/* Vehicle rentals (price list + rentals board): any business type can get it */}
+                        <label className="mt-1.5 block text-[11px] text-gray-500">
+                          Vehicle rentals{" "}
+                          <span className={`font-bold ${b.rentalsEnabled ? "text-green-700" : "text-gray-400"}`}>
+                            {b.rentalsEnabled ? "ON" : "OFF"}
+                          </span>
+                          <select
+                            className="form-control py-1! text-xs! min-w-32 mt-0.5"
+                            value={b.rentalsSetting == null ? "" : b.rentalsSetting ? "on" : "off"}
+                            onChange={(e) => handleRentals(b, e.target.value)}
+                          >
+                            <option value="">Default (garages on)</option>
+                            <option value="on">On</option>
+                            <option value="off">Off</option>
+                          </select>
+                        </label>
                       </td>
                       <td className="px-4 py-3">
                         {/* Optional for now: empty is allowed */}
