@@ -419,3 +419,22 @@ export const getUserPhotoUrlAdmin = async (fileName) => {
   const res = await adminApi.get(`/api/v1/users/image/${encodeURIComponent(fileName)}`, { responseType: "blob" });
   return URL.createObjectURL(res.data);
 };
+
+// ---------- Market reports ----------
+
+// filter OPEN (waiting) | REMOVED | ALL → [{ item, sellerMobile, sellerEmail, openReports, removedAt,
+//   reports: [{ id, reason, note, reporterId, reporterName, createdAt, handled }] }]
+export const getMarketReports = async (filter, page = 0, size = 20) =>
+  (await adminApi.get("/api/v1/market/admin/reports", { params: { filter, page, size } })).data;
+
+// Hidden from buyers; the seller sees the note
+export const removeMarketItem = async (id, note) =>
+  (await adminApi.put(`/api/v1/market/admin/items/${id}/remove`, { note })).data;
+
+export const restoreMarketItem = async (id) =>
+  (await adminApi.put(`/api/v1/market/admin/items/${id}/restore`)).data;
+
+// Nothing wrong: the item stays, its reports are closed
+export const dismissMarketReports = async (id) => adminApi.put(`/api/v1/market/admin/items/${id}/dismiss`);
+
+export const deleteMarketItem = async (id) => adminApi.delete(`/api/v1/market/items/${id}`);

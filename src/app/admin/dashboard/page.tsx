@@ -23,7 +23,7 @@ import { REPORT_STATUS_LABEL } from "@/api/problem";
 import ReportAttachments from "@/app/components/reportAttachments";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { FaCheckCircle, FaHourglassHalf, FaBell, FaBiking, FaBuilding, FaClipboardList, FaCogs, FaHandshake, FaHome, FaTags, FaTools, FaTrashAlt, FaUser, FaUserShield } from "react-icons/fa";
+import { FaCheckCircle, FaHourglassHalf, FaBell, FaBiking, FaBuilding, FaClipboardList, FaCogs, FaHandshake, FaHome, FaStore, FaTags, FaTools, FaTrashAlt, FaUser, FaUserShield } from "react-icons/fa";
 import { MdEdit, MdLogout, MdMenu, MdMenuOpen, MdOutlineReportProblem, MdVerified } from "react-icons/md";
 import LoadingSvg from "../../components/loader/loadingSvg";
 import DeleteBtn from "../../components/crudOperationBtns/deleteBtn";
@@ -41,6 +41,7 @@ import RoleManagement from "../components/roleManagement";
 import GarageHelp from "../components/garageHelp";
 import AccountDeletion from "../components/accountDeletion";
 import VerifiedUsers, { VerifyUserModal } from "../components/verifiedUsers";
+import MarketReports from "../components/marketReports";
 import EditUserModal, { type EditableUser } from "../components/editUserModal";
 import NotificationManager, { type NotificationApi } from "@/app/components/notificationManager";
 import RentalReview from "../components/rentalReview";
@@ -68,7 +69,7 @@ const saveSidebar = (v: SidebarPref) => {
   window.dispatchEvent(new Event(SIDEBAR_EVENT));
 };
 
-type MenuType = "riders" | "passengers" | "reports" | "businesses" | "categories" | "collabs" | "parts" | "orders" | "roles" | "notifications" | "rentals" | "garage" | "deletion" | "verified";
+type MenuType = "riders" | "passengers" | "reports" | "businesses" | "categories" | "collabs" | "parts" | "orders" | "roles" | "notifications" | "rentals" | "garage" | "deletion" | "verified" | "market";
 
 const PER_PAGE = 10;
 
@@ -107,6 +108,7 @@ const MENU_TITLE: Record<MenuType, string> = {
   garage: "Garage help",
   deletion: "Account deletion",
   verified: "Verified (blue tick)",
+  market: "Market reports",
 };
 
 // Icon of each menu: the sidebar and the top bar's title chip
@@ -125,10 +127,11 @@ const MENU_ICON: Record<MenuType, ReactNode> = {
   garage: <FaTools />,
   deletion: <FaTrashAlt />,
   verified: <MdVerified />,
+  market: <FaStore />,
 };
 
 // These sections have their own filters and counts
-const SELF_CONTAINED: MenuType[] = ["businesses", "categories", "collabs", "parts", "orders", "roles", "notifications", "rentals", "garage", "deletion", "verified"];
+const SELF_CONTAINED: MenuType[] = ["businesses", "categories", "collabs", "parts", "orders", "roles", "notifications", "rentals", "garage", "deletion", "verified", "market"];
 
 const NOTIFICATION_API: NotificationApi = {
   list: getAdminNotifications,
@@ -483,6 +486,7 @@ export default function Dashboard() {
           {menuBtn("garage", "Garage help")}
           {menuBtn("deletion", "Account deletion")}
           {menuBtn("verified", "Verified")}
+          {menuBtn("market", "Market reports")}
         </nav>
 
         <div className="shrink-0 border-t border-gray-200 p-2 lg:p-3">
@@ -1034,6 +1038,8 @@ export default function Dashboard() {
         {activeMenu === "deletion" && <AccountDeletion />}
 
         {activeMenu === "verified" && <VerifiedUsers />}
+
+        {activeMenu === "market" && <MarketReports />}
         </div>
 
         {editing && (
