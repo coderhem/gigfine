@@ -145,7 +145,7 @@ const BusinessReportDetail = ({ params }: Props) => {
         <div className="flex flex-wrap gap-4 items-start justify-between mb-6">
           <div>
             <h2 className="h3 mb-1 capitalize">
-              {report.company} · {report.service}
+              {[report.company, report.service].filter(Boolean).join(" · ")}
             </h2>
             <p className="text-sm text-gray-500 mb-0">
               Report #{report.reportId} · reported {formatDate(report.createdAt)}

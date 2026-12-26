@@ -191,6 +191,10 @@ const ProblemForm = ({ mode, problem, onSuccess }: Props) => {
             {...register("company")}
           >
             <option value="">Select Company</option>
+            {/* Reported in the app about a business on GIGFINE: keep it selectable while editing */}
+            {problem?.company && !RIDE_SHARING_APPS.includes(problem.company) && (
+              <option value={problem.company}>{problem.company}</option>
+            )}
             {/* Same list as the landing page / SEO — add new apps in seo.ts */}
             {RIDE_SHARING_APPS.map((app) => (
               <option key={app} value={app}>

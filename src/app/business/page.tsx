@@ -183,7 +183,7 @@ const BusinessPanel = () => {
                       {MODE_LABEL[report.reporterMode] ?? report.reporterMode ?? "-"}
                     </td>
                     <td className="px-4 py-3 capitalize">
-                      {report.company} · {report.service}
+                      {[report.company, report.service].filter(Boolean).join(" · ")}
                     </td>
                     <td className="px-4 py-3 max-w-xs">
                       <span className="line-clamp-1">{report.problem || "-"}</span>
